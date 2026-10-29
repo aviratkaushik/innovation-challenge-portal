@@ -1,0 +1,80 @@
+# Innovation Challenge Management Portal
+
+Team T087 · CS314 Software Development Laboratory · LNMIIT Jaipur
+
+A role-based web portal for campus innovation challenges: announcement, registration, team formation, proposal submission, rubric-based evaluation, leaderboard and results. Requirements and design live in SRS v1.0 and Assignments 3–7.
+
+## Stack
+
+| Layer (A6 Section 57) | Technology |
+|---|---|
+| Client – Web Portal UI | React 18 + Vite + Tailwind CSS (`client/`) |
+| Presentation / API | Express + TypeScript, Zod request validation (`server/src/routes`) |
+| Auth / RBAC filter | bcrypt password hashes, JWT in an httpOnly cookie (`server/src/middleware/auth.ts`) |
+| Business Services | `server/src/services` – one module per A5 component |
+| Domain Model | `server/src/domain` – pure rule functions (deadlines, team size, scoring, ranking) |
+| Data Access + DB | Prisma + PostgreSQL (`server/prisma/schema.prisma`) |
+| Tests | Vitest + Supertest |
+
+## Getting started
+
+Requires Node 20+ and a PostgreSQL database. The easiest free option is [Neon](https://neon.tech): create a project and copy its connection string.
+
+```bash
+npm install
+cp server/.env.example server/.env      # then paste DATABASE_URL and set JWT_SECRET
+npm run db:migrate -w server -- --name init
+npm run db:seed -w server               # demo users + "Campus Ideas" challenge
+```
+
+Run the API and the UI in two terminals:
+
+```bash
+npm run dev:server    # http://localhost:4000
+npm run dev:client    # http://localhost:5173
+```
+
+Seeded logins (password is in `server/prisma/seed.ts`): `admin@demo.test`, `judge1@demo.test`, `student1@demo.test`, `management@demo.test`.
+
+Checks (also run by GitHub Actions on every push / PR):
+
+```bash
+npm run typecheck && npm test && npm run build
+```
+
+## Folder map
+
+```
+server/
+  prisma/schema.prisma   tables from A6 Section 56.4 + status enums
+  prisma/seed.ts         demo data matching the A7 wireframes
+  src/routes/            REST endpoints (A7 Section 58.6)
+  src/middleware/        auth + role checks, error handler
+  src/services/          Portal Services modules
+  src/domain/            business rules + unit tests
+  src/lib/errors.ts      error codes -> HTTP status (A7 Section 58.6)
+client/src/
+  pages/                 UI-01 … UI-07 (A7 Section 58.1)
+docs/                    keep the existing assignment docs here (uml/, design/)
+```
+
+## Status by increment
+
+| Increment | Scope | Status |
+|---|---|---|
+| I0 Foundation | Schema, login/logout, RBAC, error format, CI | ✅ Done |
+| I1 Challenges | FR-006 – FR-020 | List / search / details done; create, edit, publish to do |
+| I2 Registration & teams | FR-021 – FR-030 | To do (`isRegistrationOpen`, `teamSizeAllowed` ready) |
+| I3 Submission (UC-007) | FR-031 – FR-038, CS-01 | Routes stubbed (501); domain rules ready |
+| I4 Evaluation (UC-008) | FR-039 – FR-044, CS-02 | Routes stubbed (501); scoring rules ready |
+| I5 Leaderboard & results (UC-010/011) | FR-045 – FR-049, CS-03 | Routes stubbed (501); ranking + tie rule ready |
+| I6 Shortlisting / rounds | Change request | Not started |
+| I7 Notifications, reports, history | FR-050 – FR-059 | Not started |
+
+Stubbed endpoints respond `501 NOT_IMPLEMENTED` and name the spec to implement (e.g. "Submit proposal (CS-01)").
+
+## Conventions
+
+- One GitHub issue per FR / increment; reference FR, BR and UC IDs in commits and code comments so the traceability matrix stays current.
+- Business rules go in `src/domain` as pure functions with a unit test; services orchestrate, routes only parse input and call services.
+- API errors are always `{ code, message, details }` using the codes in `src/lib/errors.ts`.

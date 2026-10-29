@@ -1,0 +1,72 @@
+// Screen navigation from A7 Figure 1 (UI-01 to UI-07).
+import type { ReactNode } from "react";
+import { Link, Navigate, Route, Routes } from "react-router-dom";
+import type { Role } from "./api";
+import { useAuth } from "./auth";
+import { LoginPage } from "./pages/LoginPage";
+import { DashboardPage } from "./pages/DashboardPage";
+import { ChallengesPage } from "./pages/ChallengesPage";
+import { ChallengeDetailsPage } from "./pages/ChallengeDetailsPage";
+import { Placeholder } from "./pages/Placeholder";
+
+function Protected({ roles, children }: { roles?: Role[]; children: ReactNode }) {
+  const { user, loading } = useAuth();
+  if (loading) return <p className="p-6 text-gray-500">Loading…</p>;
+  if (!user) return <Navigate to="/login" replace />;
+  if (roles && !roles.includes(user.role)) {
+    return <p className="p-6 text-red-700">You do not have permission to perform this action.</p>; // MSG-13
+  }
+  return <Layout>{children}</Layout>;
+}
+
+function Layout({ children }: { children: ReactNode }) {
+  const { user, logout } = useAuth();
+  return (
+    <div className="min-h-screen bg-gray-50 text-gray-900">
+      <header className="border-b bg-white">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
+          <Link to="/" className="font-semibold">
+            Innovation Challenge Portal
+          </Link>
+          <div className="flex items-center gap-3 text-sm">
+            <span className="text-gray-600">
+              {user?.name} · {user?.role.toLowerCase()}
+            </span>
+            <button onClick={logout} className="rounded border px-3 py-1 hover:bg-gray-100">
+              Logout
+            </button>
+          </div>
+        </div>
+      </header>
+      <main className="mx-auto max-w-5xl px-4 py-6">{children}</main>
+    </div>
+  );
+}
+
+export function App() {
+  return (
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/" element={<Protected><DashboardPage /></Protected>} />
+      <Route path="/challenges" element={<Protected><ChallengesPage /></Protected>} />
+      <Route path="/challenges/:id" element={<Protected><ChallengeDetailsPage /></Protected>} />
+      <Route
+        path="/challenges/:id/submission"
+        element={<Protected roles={["PARTICIPANT"]}><Placeholder screen="UI-03 Submission Workspace" spec="CS-01, increment I3" /></Protected>}
+      />
+      <Route
+        path="/evaluator/submissions"
+        element={<Protected roles={["EVALUATOR"]}><Placeholder screen="UI-05 Assigned Submissions" spec="FR-039, increment I4" /></Protected>}
+      />
+      <Route
+        path="/evaluator/submissions/:id/evaluate"
+        element={<Protected roles={["EVALUATOR"]}><Placeholder screen="UI-06 Evaluation Form" spec="CS-02, increment I4" /></Protected>}
+      />
+      <Route
+        path="/admin/challenges/:id/leaderboard"
+        element={<Protected roles={["ADMINISTRATOR"]}><Placeholder screen="UI-07 Leaderboard and Results" spec="CS-03, increment I5" /></Protected>}
+      />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}

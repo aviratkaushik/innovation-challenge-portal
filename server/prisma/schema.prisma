@@ -1,0 +1,327 @@
+// Persistent data model - Assignment 6, Section 56.4 (design class diagram, Figure 1).
+// One table per persistent design class. Participant/Evaluator/Administrator share `users` with a role column.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------- Enumerations (A6 Figure 1 + A5 state diagrams) ----------
+
+enum Role {
+  PARTICIPANT
+  EVALUATOR
+  ADMINISTRATOR
+  MANAGEMENT
+}
+
+enum ChallengeStatus {
+  DRAFT
+  PUBLISHED
+  REGISTRATION_CLOSED
+  UNDER_EVALUATION
+  RESULTS_PUBLISHED
+  COMPLETED
+  CANCELLED
+}
+
+enum SubmissionStatus {
+  DRAFT
+  SUBMITTED
+  UNDER_EVALUATION
+  EVALUATED
+}
+
+enum LeaderboardStatus {
+  NOT_GENERATED
+  GENERATED
+  RANKED
+  PUBLISHED
+  ARCHIVED
+}
+
+enum RegistrationStatus {
+  ACTIVE
+  CANCELLED
+}
+
+enum TeamStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum MemberRole {
+  LEADER
+  MEMBER
+}
+
+enum MembershipStatus {
+  ACTIVE
+  LEFT
+}
+
+enum AssignmentStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum RubricStatus {
+  DRAFT
+  ACTIVE
+}
+
+// The A7 pseudocode (CS-02, CS-03) relies on a SAVED state, so evaluations are DRAFT or SAVED.
+enum EvaluationStatus {
+  DRAFT
+  SAVED
+}
+
+// ---------- Users ----------
+
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role
+  studentId    String?  // Participant
+  staffId      String?  // Evaluator
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  challengesCreated Challenge[]              @relation("ChallengeCreator")
+  registrations     Registration[]
+  teamsLed          Team[]                   @relation("TeamLeader")
+  memberships       TeamMembership[]
+  assignments       EvaluationAssignment[]
+  evaluations       Evaluation[]
+  auditLogs         AuditLog[]
+
+  @@map("users")
+}
+
+// ---------- Challenge (FR-006 to FR-015) ----------
+
+model Challenge {
+  id                     Int             @id @default(autoincrement())
+  title                  String
+  description            String
+  category               String
+  startDate              DateTime
+  endDate                DateTime
+  registrationDeadline   DateTime
+  submissionDeadline     DateTime
+  minTeamSize            Int
+  maxTeamSize            Int
+  eligibilityCriteria    String?
+  submissionRequirements String?
+  instructions           String?
+  status                 ChallengeStatus @default(DRAFT)
+  createdById            Int
+  createdAt              DateTime        @default(now())
+  updatedAt              DateTime        @updatedAt
+
+  createdBy     User                   @relation("ChallengeCreator", fields: [createdById], references: [id])
+  registrations Registration[]
+  teams         Team[]
+  submissions   Submission[]
+  assignments   EvaluationAssignment[]
+  rubric        Rubric?
+  leaderboard   Leaderboard?
+
+  @@map("challenges")
+}
+
+// ---------- Registration (FR-021 to FR-025) ----------
+
+model Registration {
+  id            Int                @id @default(autoincrement())
+  challengeId   Int
+  participantId Int
+  registeredAt  DateTime           @default(now())
+  status        RegistrationStatus @default(ACTIVE)
+
+  challenge   Challenge @relation(fields: [challengeId], references: [id])
+  participant User      @relation(fields: [participantId], references: [id])
+
+  @@unique([challengeId, participantId]) // BR-004: no duplicate registration
+  @@map("registrations")
+}
+
+// ---------- Teams (FR-026 to FR-030) ----------
+
+model Team {
+  id          Int        @id @default(autoincrement())
+  challengeId Int
+  name        String
+  leaderId    Int
+  createdAt   DateTime   @default(now())
+  status      TeamStatus @default(ACTIVE)
+
+  challenge   Challenge        @relation(fields: [challengeId], references: [id])
+  leader      User             @relation("TeamLeader", fields: [leaderId], references: [id])
+  memberships TeamMembership[]
+  submission  Submission?
+
+  @@unique([challengeId, name])
+  @@map("teams")
+}
+
+model TeamMembership {
+  id             Int              @id @default(autoincrement())
+  teamId         Int
+  userId         Int
+  membershipRole MemberRole       @default(MEMBER)
+  joinedAt       DateTime         @default(now())
+  status         MembershipStatus @default(ACTIVE)
+
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade) // composition
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([teamId, userId])
+  @@map("team_memberships")
+}
+
+// ---------- Submission (FR-031 to FR-038) ----------
+
+model Submission {
+  id               Int              @id @default(autoincrement())
+  teamId           Int              @unique // one current proposal per team (A4 model assumption)
+  challengeId      Int
+  projectTitle     String           @default("")
+  problemStatement String?
+  proposedSolution String?          // proposed solution and technical approach
+  proposalLink     String?
+  presentationLink String?
+  sourceCodeLink   String?
+  status           SubmissionStatus @default(DRAFT)
+  submittedAt      DateTime?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  team               Team               @relation(fields: [teamId], references: [id])
+  challenge          Challenge          @relation(fields: [challengeId], references: [id])
+  evaluations        Evaluation[]
+  leaderboardEntries LeaderboardEntry[]
+
+  @@map("submissions")
+}
+
+// ---------- Evaluation (FR-039 to FR-044, BR-008) ----------
+
+model EvaluationAssignment {
+  id          Int              @id @default(autoincrement())
+  evaluatorId Int
+  challengeId Int
+  assignedAt  DateTime         @default(now())
+  status      AssignmentStatus @default(ACTIVE)
+
+  evaluator User      @relation(fields: [evaluatorId], references: [id])
+  challenge Challenge @relation(fields: [challengeId], references: [id])
+
+  @@unique([evaluatorId, challengeId])
+  @@map("evaluation_assignments")
+}
+
+model Rubric {
+  id          Int          @id @default(autoincrement())
+  challengeId Int          @unique // one rubric per challenge
+  title       String
+  status      RubricStatus @default(DRAFT)
+
+  challenge Challenge   @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  criteria  Criterion[]
+
+  @@map("rubrics")
+}
+
+model Criterion {
+  id       Int    @id @default(autoincrement())
+  rubricId Int
+  label    String
+  weight   Float
+  maxScore Int
+
+  rubric Rubric           @relation(fields: [rubricId], references: [id], onDelete: Cascade)
+  scores CriterionScore[]
+
+  @@map("criteria")
+}
+
+model Evaluation {
+  id           Int              @id @default(autoincrement())
+  submissionId Int
+  evaluatorId  Int
+  comments     String?
+  recordedAt   DateTime?
+  status       EvaluationStatus @default(DRAFT)
+
+  submission Submission       @relation(fields: [submissionId], references: [id])
+  evaluator  User             @relation(fields: [evaluatorId], references: [id])
+  scores     CriterionScore[]
+
+  @@unique([submissionId, evaluatorId]) // one evaluation per judge per submission; updates replace (FR-043)
+  @@map("evaluations")
+}
+
+model CriterionScore {
+  id           Int @id @default(autoincrement())
+  evaluationId Int
+  criterionId  Int
+  score        Int
+
+  evaluation Evaluation @relation(fields: [evaluationId], references: [id], onDelete: Cascade)
+  criterion  Criterion  @relation(fields: [criterionId], references: [id])
+
+  @@unique([evaluationId, criterionId])
+  @@map("criterion_scores")
+}
+
+// ---------- Leaderboard (FR-045 to FR-048) ----------
+
+model Leaderboard {
+  id          Int               @id @default(autoincrement())
+  challengeId Int               @unique
+  status      LeaderboardStatus @default(NOT_GENERATED)
+  provisional Boolean           @default(true)
+  generatedAt DateTime?
+
+  challenge Challenge          @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  entries   LeaderboardEntry[]
+
+  @@map("leaderboards")
+}
+
+model LeaderboardEntry {
+  id             Int   @id @default(autoincrement())
+  leaderboardId  Int
+  submissionId   Int
+  rank           Int
+  aggregateScore Float
+
+  leaderboard Leaderboard @relation(fields: [leaderboardId], references: [id], onDelete: Cascade)
+  submission  Submission  @relation(fields: [submissionId], references: [id])
+
+  @@unique([leaderboardId, submissionId])
+  @@map("leaderboard_entries")
+}
+
+// ---------- Audit trail (NFR-007, NFR-020) ----------
+
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  actorId   Int?
+  action    String   // e.g. SUBMISSION_SUBMITTED, EVALUATION_SAVED, RESULTS_PUBLISHED
+  entity    String
+  entityId  Int?
+  details   Json?
+  createdAt DateTime @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id])
+
+  @@map("audit_logs")
+}
