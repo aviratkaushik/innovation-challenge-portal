@@ -45,6 +45,7 @@ const DEFAULT_MESSAGE: Partial<Record<ErrorCode, string>> = {
   INVALID_CREDENTIALS: "Invalid email or password.", // FR-002: does not reveal which part was wrong
   FORBIDDEN: "You do not have permission to perform this action.", // MSG-13
   NOT_ASSIGNED: "You are not assigned to evaluate this challenge.", // MSG-06
+  NOT_AVAILABLE: "This submission is not available for evaluation.",
   RUBRIC_UNAVAILABLE: "The evaluation rubric is not available. The administrator has been notified.", // MSG-07
   NO_VALID_EVALUATIONS: "No valid evaluations found. A ranked leaderboard cannot be generated.", // MSG-11
   ALREADY_PUBLISHED: "Results are published. The leaderboard can no longer be regenerated.", // MSG-12

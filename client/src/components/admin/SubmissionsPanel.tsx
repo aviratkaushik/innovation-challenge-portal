@@ -7,7 +7,15 @@ import { ErrorBox, formatDateTime, Section } from "../ui";
 interface Row {
   teamId: number;
   teamName: string;
-  submission: { id: number; projectTitle: string; status: SubmissionStatus; submittedAt: string | null; updatedAt: string } | null;
+  submission: {
+    id: number;
+    projectTitle: string;
+    status: SubmissionStatus;
+    submittedAt: string | null;
+    updatedAt: string;
+    evaluationsSaved: number;
+    evaluatorsAssigned: number;
+  } | null;
 }
 
 const STATUS_STYLE: Record<SubmissionStatus | "NONE", string> = {
@@ -46,7 +54,7 @@ export function SubmissionsPanel({ challenge }: { challenge: ChallengeDetails })
                   <br />
                   <span className="text-xs text-gray-500">
                     {r.submission?.submittedAt
-                      ? `Submitted ${formatDateTime(r.submission.submittedAt)}`
+                      ? `Submitted ${formatDateTime(r.submission.submittedAt)} · ${r.submission.evaluationsSaved} of ${r.submission.evaluatorsAssigned} evaluations`
                       : r.submission
                         ? `Draft last saved ${formatDateTime(r.submission.updatedAt)}`
                         : "Not started"}

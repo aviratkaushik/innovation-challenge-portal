@@ -8,6 +8,7 @@ import { isSubmissionOpen } from "../domain/challenge.js";
 import { invalidLinks, isEditable, validateRequiredFields } from "../domain/submission.js";
 import { teamSizeStatus } from "../domain/team.js";
 import { checkEligibility } from "./participationService.js";
+import { feedbackForTeam } from "./evaluationService.js";
 
 export type SubmissionData = Partial<
   Pick<Submission, "projectTitle" | "problemStatement" | "proposedSolution" | "proposalLink" | "presentationLink" | "sourceCodeLink">
@@ -57,6 +58,7 @@ export async function getWorkspace(userId: number, challengeId: number) {
     canEdit: Boolean(membership) && open && (!submission || isEditable(submission.status)),
     submission,
     missingFields: submission ? validateRequiredFields(submission) : [],
+    feedback: submission ? await feedbackForTeam(submission.id) : null, // FR-042, after results are published
   };
 }
 
@@ -180,16 +182,34 @@ export async function getSubmission(user: { id: number; role: Role }, submission
   return { ...s, team: { id: s.team.id, name: s.team.name, members: s.team.memberships.map((m) => m.user) } };
 }
 
-// FR-056 Submission summary for a challenge (administrators and management).
+// FR-056 Submission summary for a challenge, with FR-044 evaluation progress (administrators and management).
 export async function listForChallenge(challengeId: number) {
-  const teams = await prisma.team.findMany({
-    where: { challengeId, status: "ACTIVE" },
-    orderBy: { createdAt: "asc" },
-    select: {
-      id: true,
-      name: true,
-      submission: { select: { id: true, projectTitle: true, status: true, submittedAt: true, updatedAt: true } },
-    },
-  });
-  return teams.map((t) => ({ teamId: t.id, teamName: t.name, submission: t.submission }));
+  const [teams, evaluatorsAssigned] = await Promise.all([
+    prisma.team.findMany({
+      where: { challengeId, status: "ACTIVE" },
+      orderBy: { createdAt: "asc" },
+      select: {
+        id: true,
+        name: true,
+        submission: {
+          select: {
+            id: true,
+            projectTitle: true,
+            status: true,
+            submittedAt: true,
+            updatedAt: true,
+            _count: { select: { evaluations: { where: { status: "SAVED" } } } },
+          },
+        },
+      },
+    }),
+    prisma.evaluationAssignment.count({ where: { challengeId, status: "ACTIVE" } }),
+  ]);
+  return teams.map((t) => ({
+    teamId: t.id,
+    teamName: t.name,
+    submission: t.submission
+      ? { ...t.submission, _count: undefined, evaluationsSaved: t.submission._count.evaluations, evaluatorsAssigned }
+      : null,
+  }));
 }

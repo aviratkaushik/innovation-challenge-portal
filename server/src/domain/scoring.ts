@@ -19,6 +19,39 @@ export function weightedTotal(criteria: CriterionDef[], scores: Map<number, numb
   return (100 * weighted) / totalWeight;
 }
 
+export interface CriterionWithLabel extends CriterionDef {
+  label: string;
+}
+
+export interface ScoreProblems {
+  missing: string[]; // UC-008 alt. 3, AC-06
+  outOfRange: { label: string; maxScore: number }[]; // AC-05, MSG-08
+  unknown: number[]; // criterion ids that are not part of this rubric
+}
+
+// Rubric.validateScores() / Criterion.isScoreInRange() for one evaluation (CS-02 loop).
+export function scoreProblems(criteria: CriterionWithLabel[], scores: Map<number, number>): ScoreProblems {
+  const ids = new Set(criteria.map((c) => c.id));
+  return {
+    missing: criteria.filter((c) => !scores.has(c.id)).map((c) => c.label),
+    outOfRange: criteria
+      .filter((c) => scores.has(c.id) && !isScoreInRange(scores.get(c.id)!, c.maxScore))
+      .map((c) => ({ label: c.label, maxScore: c.maxScore })),
+    unknown: [...scores.keys()].filter((id) => !ids.has(id)),
+  };
+}
+
+// Submission moves to Under Evaluation with the first saved evaluation and to Evaluated once every
+// assigned evaluator has saved one (A5 Submission state diagram, CS-02).
+export function submissionStatusAfterEvaluation(
+  current: "SUBMITTED" | "UNDER_EVALUATION" | "EVALUATED",
+  savedEvaluations: number,
+  activeEvaluators: number,
+): "UNDER_EVALUATION" | "EVALUATED" {
+  if (current === "EVALUATED") return "EVALUATED"; // the state diagram never moves backwards
+  return activeEvaluators > 0 && savedEvaluations >= activeEvaluators ? "EVALUATED" : "UNDER_EVALUATION";
+}
+
 export interface RankInput {
   submissionId: number;
   aggregateScore: number;

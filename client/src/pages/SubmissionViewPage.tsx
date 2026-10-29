@@ -1,18 +1,23 @@
-// Read-only view of one submission for administrators, management and (from I4) assigned evaluators.
+// Read-only view of one submission for administrators and management, with its evaluations (FR-041, FR-044).
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { api, type SubmissionView } from "../api";
-import { formatDateTime } from "../components/ui";
+import { api, type EvaluationList, type SubmissionView } from "../api";
+import { useAuth } from "../auth";
+import { formatDateTime, Section } from "../components/ui";
 import { ReadOnly } from "./SubmissionWorkspacePage";
 
 export function SubmissionViewPage() {
   const { id } = useParams();
+  const { user } = useAuth();
   const [s, setS] = useState<SubmissionView | null>(null);
+  const [evals, setEvals] = useState<EvaluationList | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const isStaff = user?.role === "ADMINISTRATOR" || user?.role === "MANAGEMENT";
 
   useEffect(() => {
     api<SubmissionView>(`/submissions/${id}`).then(setS).catch((e) => setError(e.message));
-  }, [id]);
+    if (isStaff) api<EvaluationList>(`/submissions/${id}/evaluations`).then(setEvals).catch(() => setEvals(null));
+  }, [id, isStaff]);
 
   if (error) return <p className="text-red-700">{error}</p>;
   if (!s) return <p className="text-gray-500">Loading…</p>;
@@ -33,6 +38,46 @@ export function SubmissionViewPage() {
         </p>
       </div>
       <ReadOnly fields={s} />
+
+      {evals && s.status !== "DRAFT" && (
+        <Section title={`Evaluations (${evals.evaluations.length} of ${evals.assigned} evaluators)`}>
+          {evals.evaluations.length === 0 ? (
+            <p className="text-sm text-gray-500">No evaluations saved yet.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="text-left text-gray-500">
+                  <tr>
+                    <th className="py-1 pr-3 font-normal">Evaluator</th>
+                    {evals.criteria.map((c) => (
+                      <th key={c.id} className="py-1 pr-3 font-normal">
+                        {c.label} <span className="text-xs">/{c.maxScore}</span>
+                      </th>
+                    ))}
+                    <th className="py-1 pr-3 font-normal">Total</th>
+                    <th className="py-1 font-normal">Comments</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {evals.evaluations.map((e) => (
+                    <tr key={e.evaluator.id} className="border-t align-top">
+                      <td className="py-2 pr-3">
+                        {e.evaluator.name}
+                        <div className="text-xs text-gray-500">{formatDateTime(e.recordedAt)}</div>
+                      </td>
+                      {evals.criteria.map((c) => (
+                        <td key={c.id} className="py-2 pr-3">{e.scores[c.id] ?? "–"}</td>
+                      ))}
+                      <td className="py-2 pr-3 font-medium">{e.total.toFixed(2)}</td>
+                      <td className="py-2 whitespace-pre-line text-gray-700">{e.comments || "–"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Section>
+      )}
     </div>
   );
 }

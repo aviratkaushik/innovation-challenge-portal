@@ -197,6 +197,21 @@ export function SubmissionWorkspacePage() {
         <ReadOnly fields={form} />
       ) : null)}
 
+      {ws.feedback && ws.feedback.length > 0 && (
+        <section className="space-y-3 rounded-lg border bg-white p-4">
+          <h2 className="font-semibold">Evaluator feedback</h2>
+          {ws.feedback.map((f) => (
+            <div key={f.evaluator} className="space-y-1 border-t pt-3 text-sm first:border-t-0 first:pt-0">
+              <p className="font-medium">
+                {f.evaluator} · {f.total.toFixed(2)} / 100
+              </p>
+              <p className="text-gray-600">{f.scores.map((sc) => `${sc.label} ${sc.score ?? "–"}/${sc.maxScore}`).join(" · ")}</p>
+              {f.comments && <p className="whitespace-pre-line">{f.comments}</p>}
+            </div>
+          ))}
+        </section>
+      )}
+
       <Link to={`/challenges/${challenge.id}`} className={button.secondary}>
         Back to Challenge
       </Link>

@@ -10,6 +10,8 @@ import { ChallengeDetailsPage } from "./pages/ChallengeDetailsPage";
 import { ChallengeFormPage } from "./pages/ChallengeFormPage";
 import { SubmissionWorkspacePage } from "./pages/SubmissionWorkspacePage";
 import { SubmissionViewPage } from "./pages/SubmissionViewPage";
+import { AssignedSubmissionsPage } from "./pages/AssignedSubmissionsPage";
+import { EvaluationFormPage } from "./pages/EvaluationFormPage";
 import { Placeholder } from "./pages/Placeholder";
 
 function Protected({ roles, children }: { roles?: Role[]; children: ReactNode }) {
@@ -62,11 +64,11 @@ export function App() {
       <Route path="/submissions/:id" element={<Protected><SubmissionViewPage /></Protected>} />
       <Route
         path="/evaluator/submissions"
-        element={<Protected roles={["EVALUATOR"]}><Placeholder screen="UI-05 Assigned Submissions" spec="FR-039, increment I4" /></Protected>}
+        element={<Protected roles={["EVALUATOR"]}><AssignedSubmissionsPage /></Protected>}
       />
       <Route
         path="/evaluator/submissions/:id/evaluate"
-        element={<Protected roles={["EVALUATOR"]}><Placeholder screen="UI-06 Evaluation Form" spec="CS-02, increment I4" /></Protected>}
+        element={<Protected roles={["EVALUATOR"]}><EvaluationFormPage /></Protected>}
       />
       <Route
         path="/admin/challenges/:id/leaderboard"

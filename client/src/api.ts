@@ -127,6 +127,50 @@ export interface Workspace {
   canEdit: boolean;
   submission: Submission | null;
   missingFields: string[];
+  feedback: TeamFeedback[] | null; // after results are published
+}
+
+export interface TeamFeedback {
+  evaluator: string;
+  comments: string | null;
+  scores: { label: string; maxScore: number; score: number | null }[];
+  total: number;
+}
+
+// GET /evaluator/submissions - UI-05 Assigned Submissions
+export interface AssignedChallenge {
+  challenge: { id: number; title: string; status: ChallengeStatus; evaluationOpen: boolean };
+  submissions: {
+    id: number;
+    projectTitle: string;
+    teamName: string;
+    status: SubmissionStatus;
+    submittedAt: string;
+    myEvaluation: { recordedAt: string; total: number } | null;
+  }[];
+}
+
+// GET /submissions/:id/evaluation - UI-06 Evaluation Form
+export interface EvaluationForm {
+  submission: SubmissionFields & { id: number; status: SubmissionStatus; submittedAt: string; teamName: string };
+  challenge: { id: number; title: string; status: ChallengeStatus };
+  rubric: { title: string; criteria: Criterion[] } | null;
+  canEvaluate: boolean;
+  closedReason: string | null;
+  myEvaluation: { id: number; comments: string | null; recordedAt: string; scores: Record<string, number>; total: number } | null;
+}
+
+// GET /submissions/:id/evaluations - administrators
+export interface EvaluationList {
+  assigned: number;
+  criteria: Criterion[];
+  evaluations: {
+    evaluator: { id: number; name: string };
+    recordedAt: string;
+    comments: string | null;
+    scores: Record<string, number>;
+    total: number;
+  }[];
 }
 
 // GET /submissions/:id
