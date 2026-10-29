@@ -12,7 +12,7 @@ import { SubmissionWorkspacePage } from "./pages/SubmissionWorkspacePage";
 import { SubmissionViewPage } from "./pages/SubmissionViewPage";
 import { AssignedSubmissionsPage } from "./pages/AssignedSubmissionsPage";
 import { EvaluationFormPage } from "./pages/EvaluationFormPage";
-import { Placeholder } from "./pages/Placeholder";
+import { LeaderboardPage } from "./pages/LeaderboardPage";
 
 function Protected({ roles, children }: { roles?: Role[]; children: ReactNode }) {
   const { user, loading } = useAuth();
@@ -72,7 +72,7 @@ export function App() {
       />
       <Route
         path="/admin/challenges/:id/leaderboard"
-        element={<Protected roles={["ADMINISTRATOR"]}><Placeholder screen="UI-07 Leaderboard and Results" spec="CS-03, increment I5" /></Protected>}
+        element={<Protected roles={["ADMINISTRATOR", "MANAGEMENT"]}><LeaderboardPage /></Protected>}
       />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

@@ -76,11 +76,11 @@ docs/                    keep the existing assignment docs here (uml/, design/)
 | I2 Registration & teams | FR-021 – FR-030 | ✅ Done: register / cancel, create team, join by invite code, leave, remove member, hand over leadership, size limits (race-safe), "My challenges", admin participants view, `checkEligibility()` for CS-01 |
 | I3 Submission (UC-007) | FR-031 – FR-038, CS-01 | ✅ Done: UI-03 workspace (draft, save, edit, submit), UI-04 confirmation, every CS-01 check with MSG-01 to MSG-05, one-submit-only under concurrency, admin submission summary + read-only view, evaluator access only to submitted proposals of assigned challenges |
 | I4 Evaluation (UC-008) | FR-039 – FR-044, CS-02 | ✅ Done: UI-05 assigned list, UI-06 rubric scoring form with live weighted-total preview, every CS-02 check with MSG-06 to MSG-09, update until results, Submitted → Under Evaluation → Evaluated (race-safe), admin evaluation table, anonymous feedback to teams after results |
-| I5 Leaderboard & results (UC-010/011) | FR-045 – FR-049, CS-03 | Routes stubbed (501); ranking + tie rule ready |
+| I5 Leaderboard & results (UC-010/011) | FR-014, FR-045 – FR-049, CS-03 | ✅ Done: UI-07 generate / refresh / publish, average weighted totals + tie rule, provisional (MSG-10), no evaluations (MSG-11), already published (MSG-12), stale-ranking guard, results + "your team" for participants, anonymous feedback, archive on completion |
 | I6 Shortlisting / rounds | Change request | Not started |
 | I7 Notifications, reports, history | FR-050 – FR-059 | Not started |
 
-Stubbed endpoints respond `501 NOT_IMPLEMENTED` and name the spec to implement (e.g. "Submit proposal (CS-01)").
+All five "Must Have" increments (I0–I5) are complete: the full flow from creating a challenge to publishing results works end to end.
 
 ## Conventions
 

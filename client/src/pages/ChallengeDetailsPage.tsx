@@ -11,6 +11,7 @@ import { RubricEditor } from "../components/admin/RubricEditor";
 import { ParticipantsPanel } from "../components/admin/ParticipantsPanel";
 import { SubmissionsPanel } from "../components/admin/SubmissionsPanel";
 import { ParticipationPanel } from "../components/participant/ParticipationPanel";
+import { ResultsPanel } from "../components/ResultsPanel";
 
 export function ChallengeDetailsPage() {
   const { id } = useParams();
@@ -111,6 +112,7 @@ export function ChallengeDetailsPage() {
               </ul>
             </div>
           )}
+          {(challenge.status === "RESULTS_PUBLISHED" || challenge.status === "COMPLETED") && <ResultsPanel challenge={challenge} />}
           {user?.role === "PARTICIPANT" && challenge.status !== "CANCELLED" && <ParticipationPanel challenge={challenge} />}
         </>
       )}

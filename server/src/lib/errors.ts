@@ -28,6 +28,7 @@ const HTTP_STATUS = {
   NOT_GENERATED: 409,
   NOT_RANKED: 409,
   PROVISIONAL: 409,
+  LEADERBOARD_STALE: 409,
   INVALID_CONFIGURATION: 422,
   INVALID_LINKS: 422,
   MISSING_FIELDS: 422,
@@ -49,6 +50,10 @@ const DEFAULT_MESSAGE: Partial<Record<ErrorCode, string>> = {
   RUBRIC_UNAVAILABLE: "The evaluation rubric is not available. The administrator has been notified.", // MSG-07
   NO_VALID_EVALUATIONS: "No valid evaluations found. A ranked leaderboard cannot be generated.", // MSG-11
   ALREADY_PUBLISHED: "Results are published. The leaderboard can no longer be regenerated.", // MSG-12
+  AGGREGATION_NOT_ALLOWED: "The leaderboard can be generated only while the challenge is under evaluation.",
+  NOT_GENERATED: "Generate the leaderboard first.",
+  NOT_RANKED: "Generate the leaderboard first.",
+  LEADERBOARD_STALE: "Evaluations have changed since the leaderboard was generated. Generate it again before publishing.",
   NOT_FOUND: "The requested item was not found.",
   NOT_REGISTERED: "You need to register for this challenge first.",
   NOT_EDITABLE: "This item can no longer be edited.",

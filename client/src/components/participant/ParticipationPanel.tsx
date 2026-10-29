@@ -190,11 +190,10 @@ function TeamCard({
       {team.locked && <p className="text-xs text-gray-500">Your proposal has been submitted, so the team can no longer change.</p>}
 
       <div className="flex flex-wrap gap-2">
-        {formationOpen ? (
-          <Link to={`/challenges/${challenge.id}/submission`} className={button.primary}>
-            Open Submission Workspace
-          </Link>
-        ) : null}
+        {/* Stays available after the deadline so the team can see its proposal and, later, its feedback. */}
+        <Link to={`/challenges/${challenge.id}/submission`} className={formationOpen ? button.primary : button.secondary}>
+          {formationOpen ? "Open Submission Workspace" : "View submission and feedback"}
+        </Link>
         {canChange && (
           <ConfirmButton
             label="Leave team"

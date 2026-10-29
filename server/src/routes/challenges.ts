@@ -2,10 +2,11 @@ import { Router } from "express";
 import { z } from "zod";
 import { asyncHandler } from "../middleware/errorHandler.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
-import { notImplemented } from "../lib/errors.js";
 import * as challengeService from "../services/challengeService.js";
 import * as participationService from "../services/participationService.js";
 import * as submissionService from "../services/submissionService.js";
+import * as leaderboardService from "../services/leaderboardService.js";
+import * as resultService from "../services/resultService.js";
 
 export const challengesRouter = Router();
 challengesRouter.use(requireAuth);
@@ -248,13 +249,31 @@ challengesRouter.get(
   }),
 );
 
-// UC-010 Generate Leaderboard - CS-03, increment I5
-challengesRouter.post("/:id/leaderboard", requireRole("ADMINISTRATOR"), (_req, _res, next) =>
-  next(notImplemented("Generate leaderboard (CS-03)")),
+// UC-010 Generate Leaderboard - CS-03 (A7 Section 59.5)
+challengesRouter.post(
+  "/:id/leaderboard",
+  requireRole("ADMINISTRATOR"),
+  asyncHandler(async (req, res) => {
+    const { id } = idParam.parse(req.params);
+    res.json(await leaderboardService.generateLeaderboard(req.user!.id, id));
+  }),
 );
-challengesRouter.get("/:id/leaderboard", (_req, _res, next) => next(notImplemented("View leaderboard")));
 
-// UC-011 Publish Results (FR-014, FR-048) - increment I5
-challengesRouter.post("/:id/results", requireRole("ADMINISTRATOR"), (_req, _res, next) =>
-  next(notImplemented("Publish results")),
+// FR-047 Leaderboard Access - staff any time, everyone else once results are published
+challengesRouter.get(
+  "/:id/leaderboard",
+  asyncHandler(async (req, res) => {
+    const { id } = idParam.parse(req.params);
+    res.json(await leaderboardService.getLeaderboard(req.user!, id));
+  }),
+);
+
+// UC-011 Publish Results (FR-014, FR-048)
+challengesRouter.post(
+  "/:id/results",
+  requireRole("ADMINISTRATOR"),
+  asyncHandler(async (req, res) => {
+    const { id } = idParam.parse(req.params);
+    res.json(await resultService.publishResults(req.user!.id, id));
+  }),
 );

@@ -160,6 +160,31 @@ export interface EvaluationForm {
   myEvaluation: { id: number; comments: string | null; recordedAt: string; scores: Record<string, number>; total: number } | null;
 }
 
+// GET /challenges/:id/leaderboard - UI-07 (staff fields only for administrators and management)
+export interface Leaderboard {
+  challenge: { id: number; title: string; status: ChallengeStatus };
+  status: "NOT_GENERATED" | "GENERATED" | "RANKED" | "PUBLISHED" | "ARCHIVED";
+  provisional: boolean;
+  generatedAt: string | null;
+  evaluatorsAssigned: number;
+  requiredEvaluations?: number;
+  pendingEvaluations?: number;
+  stale?: boolean;
+  canGenerate?: boolean;
+  canPublish?: boolean;
+  entries: {
+    rank: number;
+    aggregateScore: number;
+    submissionId: number;
+    projectTitle: string;
+    teamName: string;
+    submittedAt: string;
+    tied: boolean;
+    evaluationsSaved: number;
+    isMine: boolean;
+  }[];
+}
+
 // GET /submissions/:id/evaluations - administrators
 export interface EvaluationList {
   assigned: number;

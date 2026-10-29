@@ -176,6 +176,8 @@ export async function changeStatus(adminId: number, id: number, action: Challeng
     });
     if (count === 0) throw new AppError("INVALID_TRANSITION", "The challenge status changed. Reload and try again.");
     if (action === "publish") await tx.rubric.update({ where: { challengeId: id }, data: { status: "ACTIVE" } });
+    // Completed challenges keep their results as a historical record (FR-049, A5 Leaderboard states).
+    if (action === "complete") await tx.leaderboard.updateMany({ where: { challengeId: id, status: "PUBLISHED" }, data: { status: "ARCHIVED" } });
     await audit(tx, adminId, `CHALLENGE_${to}`, "Challenge", id, reason ? { reason } : undefined);
   });
   // TODO(I7): announcement on publish and cancellation notification (FR-052, FR-054).
