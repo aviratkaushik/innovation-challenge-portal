@@ -2,6 +2,17 @@
 
 export type Role = "PARTICIPANT" | "EVALUATOR" | "ADMINISTRATOR" | "MANAGEMENT";
 
+export type ChallengeStatus =
+  | "DRAFT"
+  | "PUBLISHED"
+  | "REGISTRATION_CLOSED"
+  | "UNDER_EVALUATION"
+  | "RESULTS_PUBLISHED"
+  | "COMPLETED"
+  | "CANCELLED";
+
+export type ChallengeAction = "publish" | "closeRegistration" | "startEvaluation" | "complete" | "cancel";
+
 export interface User {
   id: number;
   name: string;
@@ -12,19 +23,33 @@ export interface User {
 export interface ChallengeSummary {
   id: number;
   title: string;
-  category: string;
-  status: string;
-  registrationDeadline: string;
-  submissionDeadline: string;
-  minTeamSize: number;
-  maxTeamSize: number;
+  category: string | null;
+  status: ChallengeStatus;
+  registrationDeadline: string | null;
+  submissionDeadline: string | null;
+  minTeamSize: number | null;
+  maxTeamSize: number | null;
+}
+
+export interface Criterion {
+  id: number;
+  label: string;
+  weight: number;
+  maxScore: number;
 }
 
 export interface ChallengeDetails extends ChallengeSummary {
-  description: string;
+  description: string | null;
+  startDate: string | null;
+  endDate: string | null;
   eligibilityCriteria: string | null;
   submissionRequirements: string | null;
   instructions: string | null;
+  cancellationReason: string | null;
+  rubric: { id: number; title: string; status: string; criteria: Criterion[] } | null;
+  // Administrators only
+  assignments?: { id: number; evaluator: { id: number; name: string; email: string } }[];
+  availableActions: ChallengeAction[];
 }
 
 export class ApiError extends Error {
@@ -47,4 +72,19 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
   const body = await res.json().catch(() => ({}));
   if (!res.ok) throw new ApiError(body.code ?? "ERROR", body.message ?? "Request failed.", body.details);
   return body as T;
+}
+
+export const send = <T>(method: "POST" | "PUT" | "PATCH", path: string, body?: unknown) =>
+  api<T>(path, { method, body: body === undefined ? undefined : JSON.stringify(body) });
+
+// Turns an error into the lines to show the user (server "details" lists every problem when there are several).
+export function errorLines(err: unknown): string[] {
+  if (err instanceof ApiError) {
+    if (Array.isArray(err.details) && err.details.every((d) => typeof d === "string")) return err.details;
+    if (err.details && typeof err.details === "object") {
+      return Object.entries(err.details as Record<string, string[]>).map(([field, msgs]) => `${field}: ${msgs.join(", ")}`);
+    }
+    return [err.message];
+  }
+  return ["Could not reach the server."];
 }

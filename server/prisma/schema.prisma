@@ -105,22 +105,24 @@ model User {
 }
 
 // ---------- Challenge (FR-006 to FR-015) ----------
+// Only the title is required while DRAFT (FR-008); publishing checks the rest (FR-010).
 
 model Challenge {
   id                     Int             @id @default(autoincrement())
   title                  String
-  description            String
-  category               String
-  startDate              DateTime
-  endDate                DateTime
-  registrationDeadline   DateTime
-  submissionDeadline     DateTime
-  minTeamSize            Int
-  maxTeamSize            Int
+  description            String?
+  category               String?
+  startDate              DateTime?
+  endDate                DateTime?
+  registrationDeadline   DateTime?
+  submissionDeadline     DateTime?
+  minTeamSize            Int?
+  maxTeamSize            Int?
   eligibilityCriteria    String?
   submissionRequirements String?
   instructions           String?
   status                 ChallengeStatus @default(DRAFT)
+  cancellationReason     String?
   createdById            Int
   createdAt              DateTime        @default(now())
   updatedAt              DateTime        @updatedAt

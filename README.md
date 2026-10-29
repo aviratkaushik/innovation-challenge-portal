@@ -36,6 +36,15 @@ npm run dev:client    # http://localhost:5173
 
 Seeded logins (password is in `server/prisma/seed.ts`): `admin@demo.test`, `judge1@demo.test`, `student1@demo.test`, `management@demo.test`.
 
+Database tests use a separate database whose name must end in `_test` (they wipe it). Create it once:
+
+```bash
+createdb icmp_test
+cd server && DATABASE_URL="postgresql://$USER@localhost:5432/icmp_test" npx prisma migrate deploy
+```
+
+then set `TEST_DATABASE_URL` in `server/.env`. Without it those tests are skipped.
+
 Checks (also run by GitHub Actions on every push / PR):
 
 ```bash
@@ -63,7 +72,7 @@ docs/                    keep the existing assignment docs here (uml/, design/)
 | Increment | Scope | Status |
 |---|---|---|
 | I0 Foundation | Schema, login/logout, RBAC, error format, CI | ✅ Done |
-| I1 Challenges | FR-006 – FR-020 | List / search / details done; create, edit, publish to do |
+| I1 Challenges | FR-006 – FR-020 (except FR-014, see I5) | ✅ Done: drafts, edit rules by status, publish / close registration / start evaluation / complete / cancel, rubric editor, judge assignment, search + filters, audit log |
 | I2 Registration & teams | FR-021 – FR-030 | To do (`isRegistrationOpen`, `teamSizeAllowed` ready) |
 | I3 Submission (UC-007) | FR-031 – FR-038, CS-01 | Routes stubbed (501); domain rules ready |
 | I4 Evaluation (UC-008) | FR-039 – FR-044, CS-02 | Routes stubbed (501); scoring rules ready |

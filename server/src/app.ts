@@ -7,6 +7,7 @@ import { errorHandler } from "./middleware/errorHandler.js";
 import { authRouter } from "./routes/auth.js";
 import { challengesRouter } from "./routes/challenges.js";
 import { evaluatorRouter, submissionsRouter } from "./routes/submissions.js";
+import { usersRouter } from "./routes/users.js";
 
 export function createApp() {
   const app = express();
@@ -21,6 +22,7 @@ export function createApp() {
   app.use("/api/challenges", challengesRouter);
   app.use("/api/submissions", submissionsRouter);
   app.use("/api/evaluator", evaluatorRouter);
+  app.use("/api/users", usersRouter);
 
   app.use(errorHandler);
   return app;
