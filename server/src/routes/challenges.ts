@@ -4,6 +4,7 @@ import { asyncHandler } from "../middleware/errorHandler.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 import { notImplemented } from "../lib/errors.js";
 import * as challengeService from "../services/challengeService.js";
+import * as participationService from "../services/participationService.js";
 
 export const challengesRouter = Router();
 challengesRouter.use(requireAuth);
@@ -14,6 +15,10 @@ const listQuery = z.object({
   q: z.string().optional(),
   category: z.string().optional(),
   status: z.enum(STATUSES).optional(),
+  mine: z
+    .enum(["true", "false"])
+    .transform((v) => v === "true")
+    .optional(),
 });
 const idParam = z.object({ id: z.coerce.number().int().positive() });
 
@@ -66,7 +71,7 @@ const evaluatorsBody = z.object({ evaluatorIds: z.array(z.number().int().positiv
 challengesRouter.get(
   "/",
   asyncHandler(async (req, res) => {
-    res.json(await challengeService.listChallenges(req.user!.role, listQuery.parse(req.query)));
+    res.json(await challengeService.listChallenges(req.user!, listQuery.parse(req.query)));
   }),
 );
 
@@ -147,9 +152,69 @@ challengesRouter.put(
   }),
 );
 
-// UC-005 Register for challenge (FR-021 to FR-025) - increment I2
-challengesRouter.post("/:id/registrations", requireRole("PARTICIPANT"), (_req, _res, next) =>
-  next(notImplemented("Challenge registration")),
+// ---------- Participation (UC-005, UC-006) ----------
+
+const teamNameBody = z.object({ name: z.string().trim().min(2, "Team name must be at least 2 characters.").max(60) });
+const inviteBody = z.object({ inviteCode: z.string().trim().min(4).max(20) });
+
+// The participant's own registration and team (UI-02)
+challengesRouter.get(
+  "/:id/me",
+  requireRole("PARTICIPANT"),
+  asyncHandler(async (req, res) => {
+    const { id } = idParam.parse(req.params);
+    res.json(await participationService.getMyStatus(req.user!.id, id));
+  }),
+);
+
+// FR-021 to FR-024 Register
+challengesRouter.post(
+  "/:id/registrations",
+  requireRole("PARTICIPANT"),
+  asyncHandler(async (req, res) => {
+    const { id } = idParam.parse(req.params);
+    res.status(201).json(await participationService.register(req.user!.id, id));
+  }),
+);
+
+// FR-025 Cancel registration
+challengesRouter.delete(
+  "/:id/registrations/me",
+  requireRole("PARTICIPANT"),
+  asyncHandler(async (req, res) => {
+    const { id } = idParam.parse(req.params);
+    res.json(await participationService.cancelRegistration(req.user!.id, id));
+  }),
+);
+
+// FR-026 Create team
+challengesRouter.post(
+  "/:id/teams",
+  requireRole("PARTICIPANT"),
+  asyncHandler(async (req, res) => {
+    const { id } = idParam.parse(req.params);
+    res.status(201).json(await participationService.createTeam(req.user!.id, id, teamNameBody.parse(req.body).name));
+  }),
+);
+
+// FR-027 Join team with an invite code
+challengesRouter.post(
+  "/:id/teams/join",
+  requireRole("PARTICIPANT"),
+  asyncHandler(async (req, res) => {
+    const { id } = idParam.parse(req.params);
+    res.json(await participationService.joinTeam(req.user!.id, id, inviteBody.parse(req.body).inviteCode));
+  }),
+);
+
+// Registrations and teams for the administrator
+challengesRouter.get(
+  "/:id/participants",
+  requireRole("ADMINISTRATOR", "MANAGEMENT"),
+  asyncHandler(async (req, res) => {
+    const { id } = idParam.parse(req.params);
+    res.json(await participationService.listParticipants(id));
+  }),
 );
 
 // UC-010 Generate Leaderboard - CS-03, increment I5

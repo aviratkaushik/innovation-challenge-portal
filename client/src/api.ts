@@ -52,6 +52,44 @@ export interface ChallengeDetails extends ChallengeSummary {
   availableActions: ChallengeAction[];
 }
 
+export interface TeamSize {
+  memberCount: number;
+  complete: boolean;
+  needed: number;
+  full: boolean;
+}
+
+// GET /challenges/:id/me - the participant's registration and team (UI-02)
+export interface MyParticipation {
+  registration: { status: string; registeredAt: string } | null;
+  registrationOpen: boolean;
+  teamFormationOpen: boolean;
+  team: {
+    id: number;
+    name: string;
+    inviteCode: string;
+    isLeader: boolean;
+    leaderId: number;
+    members: { id: number; name: string; email: string; role: "LEADER" | "MEMBER"; joinedAt: string }[];
+    size: TeamSize;
+    locked: boolean;
+    submissionStatus: string | null;
+  } | null;
+}
+
+// GET /challenges/:id/participants - administrator view
+export interface Participants {
+  registrations: { id: number; name: string; email: string; registeredAt: string; inTeam: boolean }[];
+  teams: {
+    id: number;
+    name: string;
+    leaderId: number;
+    members: { id: number; name: string }[];
+    size: TeamSize;
+    submissionStatus: string | null;
+  }[];
+}
+
 export class ApiError extends Error {
   constructor(
     readonly code: string,
@@ -74,7 +112,7 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
   return body as T;
 }
 
-export const send = <T>(method: "POST" | "PUT" | "PATCH", path: string, body?: unknown) =>
+export const send = <T>(method: "POST" | "PUT" | "PATCH" | "DELETE", path: string, body?: unknown) =>
   api<T>(path, { method, body: body === undefined ? undefined : JSON.stringify(body) });
 
 // Turns an error into the lines to show the user (server "details" lists every problem when there are several).

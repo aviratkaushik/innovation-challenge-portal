@@ -8,7 +8,16 @@ const HTTP_STATUS = {
   NOT_ASSIGNED: 403,
   NOT_ELIGIBLE: 403,
   NOT_REGISTERED: 403,
+  NOT_TEAM_LEADER: 403,
   NOT_FOUND: 404,
+  INVALID_INVITE: 404,
+  REGISTRATION_CLOSED: 409,
+  ALREADY_REGISTERED: 409,
+  TEAM_FORMATION_CLOSED: 409,
+  ALREADY_IN_TEAM: 409,
+  TEAM_FULL: 409,
+  TEAM_NAME_TAKEN: 409,
+  TEAM_LOCKED: 409,
   DEADLINE_PASSED: 409,
   NOT_EDITABLE: 409,
   INVALID_TRANSITION: 409,
@@ -39,6 +48,15 @@ const DEFAULT_MESSAGE: Partial<Record<ErrorCode, string>> = {
   NO_VALID_EVALUATIONS: "No valid evaluations found. A ranked leaderboard cannot be generated.", // MSG-11
   ALREADY_PUBLISHED: "Results are published. The leaderboard can no longer be regenerated.", // MSG-12
   NOT_FOUND: "The requested item was not found.",
+  NOT_REGISTERED: "You need to register for this challenge first.",
+  NOT_TEAM_LEADER: "Only the team leader can do this.",
+  INVALID_INVITE: "That invite code does not match any team in this challenge.",
+  REGISTRATION_CLOSED: "Registration for this challenge is closed.",
+  ALREADY_REGISTERED: "You are already registered for this challenge.",
+  TEAM_FORMATION_CLOSED: "Teams can no longer be changed for this challenge.",
+  ALREADY_IN_TEAM: "You are already in a team for this challenge. Leave it first.",
+  TEAM_NAME_TAKEN: "Another team in this challenge already uses that name.",
+  TEAM_LOCKED: "This team has submitted its proposal, so its members can no longer change.",
   NOT_IMPLEMENTED: "This feature has not been implemented yet.",
 };
 

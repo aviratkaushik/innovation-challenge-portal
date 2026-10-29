@@ -1,5 +1,5 @@
-// UI-02 Challenge Details (FR-019, FR-020). Administrators also manage the challenge here (FR-009 to FR-015).
-// TODO(I2): show the participant's registration and team status here.
+// UI-02 Challenge Details (FR-019, FR-020). Participants register and form teams here (FR-021 to FR-030);
+// administrators manage the challenge (FR-009 to FR-015).
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api, type ChallengeDetails } from "../api";
@@ -8,6 +8,8 @@ import { button, formatDateTime, StatusBadge } from "../components/ui";
 import { ChallengeActions } from "../components/admin/ChallengeActions";
 import { EvaluatorPicker } from "../components/admin/EvaluatorPicker";
 import { RubricEditor } from "../components/admin/RubricEditor";
+import { ParticipantsPanel } from "../components/admin/ParticipantsPanel";
+import { ParticipationPanel } from "../components/participant/ParticipationPanel";
 
 export function ChallengeDetailsPage() {
   const { id } = useParams();
@@ -83,7 +85,10 @@ export function ChallengeDetailsPage() {
             <ChallengeActions challenge={challenge} onChange={setChallenge} />
             <EvaluatorPicker challenge={challenge} onChange={setChallenge} />
           </div>
-          <RubricEditor key={challenge.rubric?.id ?? "new"} challenge={challenge} onChange={setChallenge} />
+          <div className="space-y-4">
+            <RubricEditor key={challenge.rubric?.id ?? "new"} challenge={challenge} onChange={setChallenge} />
+            {challenge.status !== "DRAFT" && <ParticipantsPanel challenge={challenge} />}
+          </div>
           {challenge.status !== "DRAFT" && (
             <Link to={`/admin/challenges/${challenge.id}/leaderboard`} className={`${button.secondary} w-fit`}>
               Leaderboard and results
@@ -104,11 +109,7 @@ export function ChallengeDetailsPage() {
               </ul>
             </div>
           )}
-          {user?.role === "PARTICIPANT" && challenge.status === "PUBLISHED" && (
-            <Link to={`/challenges/${challenge.id}/submission`} className={button.primary}>
-              Open Submission Workspace
-            </Link>
-          )}
+          {user?.role === "PARTICIPANT" && challenge.status !== "CANCELLED" && <ParticipationPanel challenge={challenge} />}
         </>
       )}
     </div>

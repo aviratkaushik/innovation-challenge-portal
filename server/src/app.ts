@@ -8,6 +8,7 @@ import { authRouter } from "./routes/auth.js";
 import { challengesRouter } from "./routes/challenges.js";
 import { evaluatorRouter, submissionsRouter } from "./routes/submissions.js";
 import { usersRouter } from "./routes/users.js";
+import { teamsRouter } from "./routes/teams.js";
 
 export function createApp() {
   const app = express();
@@ -23,6 +24,7 @@ export function createApp() {
   app.use("/api/submissions", submissionsRouter);
   app.use("/api/evaluator", evaluatorRouter);
   app.use("/api/users", usersRouter);
+  app.use("/api/teams", teamsRouter);
 
   app.use(errorHandler);
   return app;

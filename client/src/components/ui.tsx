@@ -1,5 +1,5 @@
 // Small shared UI pieces.
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import type { ChallengeStatus } from "../api";
 
 const STATUS_STYLE: Record<ChallengeStatus, string> = {
@@ -52,6 +52,54 @@ export const button = {
   secondary: "rounded border bg-white px-4 py-2 text-sm hover:bg-gray-50 disabled:opacity-50",
   danger: "rounded border border-red-300 bg-white px-4 py-2 text-sm text-red-700 hover:bg-red-50 disabled:opacity-50",
 };
+
+// Two-step button: the first click asks, the second does it. Avoids window.confirm,
+// which some embedded browsers block.
+export function ConfirmButton({
+  label,
+  confirmLabel,
+  onConfirm,
+  className = button.secondary,
+  disabled,
+}: {
+  label: string;
+  confirmLabel: string;
+  onConfirm: () => void;
+  className?: string;
+  disabled?: boolean;
+}) {
+  const [asking, setAsking] = useState(false);
+  if (!asking) {
+    return (
+      <button type="button" disabled={disabled} onClick={() => setAsking(true)} className={className}>
+        {label}
+      </button>
+    );
+  }
+  return (
+    <span className="inline-flex flex-wrap gap-1">
+      <button type="button" disabled={disabled} onClick={() => { setAsking(false); onConfirm(); }} className={button.danger}>
+        {confirmLabel}
+      </button>
+      <button type="button" onClick={() => setAsking(false)} className={button.secondary}>
+        Keep
+      </button>
+    </span>
+  );
+}
+
+export function TeamSizeBadge({ size, min, max }: { size: { complete: boolean; needed: number; full: boolean }; min: number | null; max: number | null }) {
+  const [text, style] = size.needed > 0
+    ? [`Needs ${size.needed} more`, "bg-amber-100 text-amber-800"]
+    : size.full
+      ? ["Full", "bg-blue-100 text-blue-800"]
+      : ["Ready", "bg-green-100 text-green-800"];
+  return (
+    <span className={`rounded px-2 py-0.5 text-xs font-medium ${style}`} title={min && max ? `Teams need ${min}–${max} members` : undefined}>
+      {text}
+    </span>
+  );
+}
 
 export const inputClass = "mt-1 w-full rounded border px-3 py-2 disabled:bg-gray-100 disabled:text-gray-500";
 

@@ -24,12 +24,15 @@ export interface ChallengeFilters {
   q?: string;
   category?: string;
   status?: ChallengeStatus;
+  mine?: boolean; // participants: only challenges they are registered for
 }
 
-export async function listChallenges(role: Role, filters: ChallengeFilters) {
+export async function listChallenges(user: { id: number; role: Role }, filters: ChallengeFilters) {
+  const role = user.role;
   const where: Prisma.ChallengeWhereInput = {
     category: filters.category,
     status: filters.status,
+    ...(filters.mine ? { registrations: { some: { participantId: user.id, status: "ACTIVE" } } } : {}),
     // Participants and evaluators never see drafts (FR-016, NFR-006).
     ...(STAFF_ROLES.includes(role) ? {} : { NOT: { status: "DRAFT" } }),
     ...(filters.q
