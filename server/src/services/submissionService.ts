@@ -1,0 +1,195 @@
+// Submission Module (A5 component) - ISubmissionService (A7 Section 58.6).
+// UC-007 Submit Proposal, FR-031 to FR-038, BR-005 to BR-007. submitProposal() follows CS-01 (A7 Section 59.3).
+import type { Prisma, Role, Submission } from "@prisma/client";
+import { prisma } from "../lib/prisma.js";
+import { audit } from "../lib/audit.js";
+import { AppError } from "../lib/errors.js";
+import { isSubmissionOpen } from "../domain/challenge.js";
+import { invalidLinks, isEditable, validateRequiredFields } from "../domain/submission.js";
+import { teamSizeStatus } from "../domain/team.js";
+import { checkEligibility } from "./participationService.js";
+
+export type SubmissionData = Partial<
+  Pick<Submission, "projectTitle" | "problemStatement" | "proposedSolution" | "proposalLink" | "presentationLink" | "sourceCodeLink">
+>;
+
+const LINK_LABELS: Record<string, string> = {
+  proposalLink: "Proposal link",
+  presentationLink: "Presentation link",
+  sourceCodeLink: "Source code link",
+};
+
+const formatDeadline = (d: Date | null) =>
+  d ? d.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }) : "not set";
+
+async function myTeam(userId: number, challengeId: number) {
+  return prisma.teamMembership.findFirst({
+    where: { userId, status: "ACTIVE", team: { challengeId, status: "ACTIVE" } },
+    include: { team: { include: { _count: { select: { memberships: { where: { status: "ACTIVE" } } } } } } },
+  });
+}
+
+// ---------- UI-03 Submission Workspace ----------
+
+export async function getWorkspace(userId: number, challengeId: number) {
+  const challenge = await prisma.challenge.findUnique({ where: { id: challengeId } });
+  if (!challenge || challenge.status === "DRAFT") throw new AppError("NOT_FOUND");
+  const eligibility = await checkEligibility(userId, challengeId);
+  const membership = await myTeam(userId, challengeId);
+  const submission = membership ? await prisma.submission.findUnique({ where: { teamId: membership.teamId } }) : null;
+  const open = isSubmissionOpen(challenge, new Date());
+
+  return {
+    challenge: {
+      id: challenge.id,
+      title: challenge.title,
+      status: challenge.status,
+      submissionDeadline: challenge.submissionDeadline,
+      minTeamSize: challenge.minTeamSize,
+      maxTeamSize: challenge.maxTeamSize,
+      submissionRequirements: challenge.submissionRequirements,
+    },
+    team: membership
+      ? { id: membership.team.id, name: membership.team.name, size: teamSizeStatus(membership.team._count.memberships, challenge) }
+      : null,
+    eligibility,
+    submissionOpen: open,
+    canEdit: Boolean(membership) && open && (!submission || isEditable(submission.status)),
+    submission,
+    missingFields: submission ? validateRequiredFields(submission) : [],
+  };
+}
+
+// FR-031 Create Submission - one draft per team, created on first save.
+export async function createDraft(userId: number, challengeId: number) {
+  const challenge = await prisma.challenge.findUnique({ where: { id: challengeId } });
+  if (!challenge || challenge.status === "DRAFT") throw new AppError("NOT_FOUND");
+  const eligibility = await checkEligibility(userId, challengeId);
+  if (!eligibility.registered) throw new AppError("NOT_REGISTERED");
+  if (!eligibility.teamId) throw new AppError("NOT_ELIGIBLE", "Join or create a team before starting a proposal.");
+  if (!isSubmissionOpen(challenge, new Date())) throw deadlinePassed(challenge.submissionDeadline);
+
+  const teamId = eligibility.teamId;
+  await prisma.$transaction(async (tx) => {
+    const existing = await tx.submission.findUnique({ where: { teamId } });
+    if (existing) return;
+    const created = await tx.submission.create({ data: { teamId, challengeId } });
+    await audit(tx, userId, "SUBMISSION_DRAFT_CREATED", "Submission", created.id);
+  });
+  return getWorkspace(userId, challengeId);
+}
+
+// FR-033 Save Draft, FR-034 Edit Submission (before the deadline, while still a draft).
+export async function saveDraft(userId: number, submissionId: number, data: SubmissionData) {
+  const s = await loadForTeamMember(userId, submissionId);
+  if (!isEditable(s.status)) throw new AppError("NOT_EDITABLE", "This proposal has been submitted and can no longer be edited.");
+  if (!isSubmissionOpen(s.challenge, new Date())) throw deadlinePassed(s.challenge.submissionDeadline);
+
+  const bad = invalidLinks({ ...s, ...data });
+  if (bad.length) {
+    throw new AppError("INVALID_LINKS", `Enter a valid link starting with https:// for: ${bad.map((k) => LINK_LABELS[k]).join(", ")}.`, bad);
+  }
+
+  await prisma.$transaction(async (tx) => {
+    // Conditional update: refuses if a teammate submitted in the meantime.
+    const { count } = await tx.submission.updateMany({ where: { id: submissionId, status: "DRAFT" }, data });
+    if (count === 0) throw new AppError("NOT_EDITABLE", "This proposal has just been submitted by a teammate.");
+    await audit(tx, userId, "SUBMISSION_DRAFT_SAVED", "Submission", submissionId);
+  });
+  return getWorkspace(userId, s.challengeId);
+}
+
+// ---------- CS-01 SubmissionService.submitProposal() ----------
+
+// Same checks and order as the CS-01 pseudocode, except that registration and team membership are
+// checked first so that people outside the team learn nothing about its draft.
+export async function submitProposal(participantId: number, submissionId: number) {
+  const s = await prisma.submission.findUnique({ where: { id: submissionId } });
+  if (!s) throw new AppError("NOT_FOUND");
+  const elig = await checkEligibility(participantId, s.challengeId);
+  if (!elig.registered) throw new AppError("NOT_REGISTERED"); // AC-02
+  if (elig.teamId !== s.teamId) throw new AppError("FORBIDDEN"); // AC-03: only this team's members
+
+  if (s.status !== "DRAFT") throw new AppError("NOT_EDITABLE", "This proposal has already been submitted."); // AC-04
+
+  const missing = validateRequiredFields(s);
+  if (missing.length) {
+    throw new AppError("MISSING_FIELDS", `Please complete the required fields: ${missing.join(", ")}.`, missing); // UC-007 alt. 1, AC-05, MSG-01
+  }
+  const bad = invalidLinks(s);
+  if (bad.length) throw new AppError("INVALID_LINKS", undefined, bad); // FR-032, MSG-02
+
+  const ch = await prisma.challenge.findUniqueOrThrow({ where: { id: s.challengeId } });
+  if (!elig.teamSizeValid) {
+    throw new AppError("NOT_ELIGIBLE", `Your team does not meet the team rules (${ch.minTeamSize} to ${ch.maxTeamSize} members).`); // UC-007 alt. 3, BR-005, MSG-04
+  }
+
+  const now = new Date();
+  if (!isSubmissionOpen(ch, now)) throw deadlinePassed(ch.submissionDeadline); // UC-007 alt. 2, BR-007, MSG-03
+
+  await prisma.$transaction(async (tx) => {
+    const { count } = await tx.submission.updateMany({
+      where: { id: submissionId, status: "DRAFT" },
+      data: { status: "SUBMITTED", submittedAt: now }, // AC-07, AC-08
+    });
+    if (count === 0) throw new AppError("NOT_EDITABLE", "This proposal has already been submitted.");
+    await audit(tx, participantId, "SUBMISSION_SUBMITTED", "Submission", submissionId);
+  });
+  // TODO(I7): submission confirmation notification to the team.
+  return { submissionId, status: "SUBMITTED" as const, submittedAt: now }; // SubmissionResult
+}
+
+function deadlinePassed(deadline: Date | null) {
+  return new AppError("DEADLINE_PASSED", `The submission deadline (${formatDeadline(deadline)}) has passed. Submission is closed.`);
+}
+
+async function loadForTeamMember(userId: number, submissionId: number) {
+  const s = await prisma.submission.findUnique({ where: { id: submissionId }, include: { challenge: true } });
+  if (!s) throw new AppError("NOT_FOUND");
+  const member = await prisma.teamMembership.findFirst({ where: { teamId: s.teamId, userId, status: "ACTIVE" } });
+  if (!member) throw new AppError("FORBIDDEN");
+  return s;
+}
+
+// ---------- Viewing a submission (ISubmissionService.getSubmission) ----------
+
+const VIEW_INCLUDE = {
+  team: {
+    select: {
+      id: true,
+      name: true,
+      memberships: { where: { status: "ACTIVE" }, select: { user: { select: { id: true, name: true } } }, orderBy: { joinedAt: "asc" } },
+    },
+  },
+  challenge: { select: { id: true, title: true, submissionDeadline: true } },
+} satisfies Prisma.SubmissionInclude;
+
+// Team members always; administrators and management always; evaluators only once submitted and
+// only for challenges they are assigned to (NFR-006: unreleased ideas stay private).
+export async function getSubmission(user: { id: number; role: Role }, submissionId: number) {
+  const s = await prisma.submission.findUnique({ where: { id: submissionId }, include: VIEW_INCLUDE });
+  if (!s) throw new AppError("NOT_FOUND");
+  const allowed =
+    user.role === "ADMINISTRATOR" ||
+    user.role === "MANAGEMENT" ||
+    (user.role === "PARTICIPANT" && s.team.memberships.some((m) => m.user.id === user.id)) ||
+    (user.role === "EVALUATOR" &&
+      s.status !== "DRAFT" &&
+      (await prisma.evaluationAssignment.count({ where: { evaluatorId: user.id, challengeId: s.challengeId, status: "ACTIVE" } })) > 0);
+  if (!allowed) throw new AppError("NOT_FOUND"); // do not reveal that the submission exists
+  return { ...s, team: { id: s.team.id, name: s.team.name, members: s.team.memberships.map((m) => m.user) } };
+}
+
+// FR-056 Submission summary for a challenge (administrators and management).
+export async function listForChallenge(challengeId: number) {
+  const teams = await prisma.team.findMany({
+    where: { challengeId, status: "ACTIVE" },
+    orderBy: { createdAt: "asc" },
+    select: {
+      id: true,
+      name: true,
+      submission: { select: { id: true, projectTitle: true, status: true, submittedAt: true, updatedAt: true } },
+    },
+  });
+  return teams.map((t) => ({ teamId: t.id, teamName: t.name, submission: t.submission }));
+}

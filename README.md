@@ -74,7 +74,7 @@ docs/                    keep the existing assignment docs here (uml/, design/)
 | I0 Foundation | Schema, login/logout, RBAC, error format, CI | ✅ Done |
 | I1 Challenges | FR-006 – FR-020 (except FR-014, see I5) | ✅ Done: drafts, edit rules by status, publish / close registration / start evaluation / complete / cancel, rubric editor, judge assignment, search + filters, audit log |
 | I2 Registration & teams | FR-021 – FR-030 | ✅ Done: register / cancel, create team, join by invite code, leave, remove member, hand over leadership, size limits (race-safe), "My challenges", admin participants view, `checkEligibility()` for CS-01 |
-| I3 Submission (UC-007) | FR-031 – FR-038, CS-01 | Routes stubbed (501); domain rules ready |
+| I3 Submission (UC-007) | FR-031 – FR-038, CS-01 | ✅ Done: UI-03 workspace (draft, save, edit, submit), UI-04 confirmation, every CS-01 check with MSG-01 to MSG-05, one-submit-only under concurrency, admin submission summary + read-only view, evaluator access only to submitted proposals of assigned challenges |
 | I4 Evaluation (UC-008) | FR-039 – FR-044, CS-02 | Routes stubbed (501); scoring rules ready |
 | I5 Leaderboard & results (UC-010/011) | FR-045 – FR-049, CS-03 | Routes stubbed (501); ranking + tie rule ready |
 | I6 Shortlisting / rounds | Change request | Not started |

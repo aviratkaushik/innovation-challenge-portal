@@ -90,6 +90,51 @@ export interface Participants {
   }[];
 }
 
+export type SubmissionStatus = "DRAFT" | "SUBMITTED" | "UNDER_EVALUATION" | "EVALUATED";
+
+export interface SubmissionFields {
+  projectTitle: string;
+  problemStatement: string | null;
+  proposedSolution: string | null;
+  proposalLink: string | null;
+  presentationLink: string | null;
+  sourceCodeLink: string | null;
+}
+
+export interface Submission extends SubmissionFields {
+  id: number;
+  teamId: number;
+  challengeId: number;
+  status: SubmissionStatus;
+  submittedAt: string | null;
+  updatedAt: string;
+}
+
+// GET /challenges/:id/submission - UI-03 Submission Workspace
+export interface Workspace {
+  challenge: {
+    id: number;
+    title: string;
+    status: ChallengeStatus;
+    submissionDeadline: string | null;
+    minTeamSize: number | null;
+    maxTeamSize: number | null;
+    submissionRequirements: string | null;
+  };
+  team: { id: number; name: string; size: TeamSize } | null;
+  eligibility: { registered: boolean; teamMember: boolean; teamSizeValid: boolean; teamId: number | null };
+  submissionOpen: boolean;
+  canEdit: boolean;
+  submission: Submission | null;
+  missingFields: string[];
+}
+
+// GET /submissions/:id
+export interface SubmissionView extends Submission {
+  team: { id: number; name: string; members: { id: number; name: string }[] };
+  challenge: { id: number; title: string; submissionDeadline: string | null };
+}
+
 export class ApiError extends Error {
   constructor(
     readonly code: string,

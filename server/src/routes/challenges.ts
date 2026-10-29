@@ -5,6 +5,7 @@ import { requireAuth, requireRole } from "../middleware/auth.js";
 import { notImplemented } from "../lib/errors.js";
 import * as challengeService from "../services/challengeService.js";
 import * as participationService from "../services/participationService.js";
+import * as submissionService from "../services/submissionService.js";
 
 export const challengesRouter = Router();
 challengesRouter.use(requireAuth);
@@ -204,6 +205,36 @@ challengesRouter.post(
   asyncHandler(async (req, res) => {
     const { id } = idParam.parse(req.params);
     res.json(await participationService.joinTeam(req.user!.id, id, inviteBody.parse(req.body).inviteCode));
+  }),
+);
+
+// UI-03 Submission Workspace for the participant's team
+challengesRouter.get(
+  "/:id/submission",
+  requireRole("PARTICIPANT"),
+  asyncHandler(async (req, res) => {
+    const { id } = idParam.parse(req.params);
+    res.json(await submissionService.getWorkspace(req.user!.id, id));
+  }),
+);
+
+// FR-031 Create Submission (draft) for the participant's team
+challengesRouter.post(
+  "/:id/submission",
+  requireRole("PARTICIPANT"),
+  asyncHandler(async (req, res) => {
+    const { id } = idParam.parse(req.params);
+    res.status(201).json(await submissionService.createDraft(req.user!.id, id));
+  }),
+);
+
+// FR-056 Submission summary
+challengesRouter.get(
+  "/:id/submissions",
+  requireRole("ADMINISTRATOR", "MANAGEMENT"),
+  asyncHandler(async (req, res) => {
+    const { id } = idParam.parse(req.params);
+    res.json(await submissionService.listForChallenge(id));
   }),
 );
 

@@ -9,6 +9,7 @@ import { ChallengeActions } from "../components/admin/ChallengeActions";
 import { EvaluatorPicker } from "../components/admin/EvaluatorPicker";
 import { RubricEditor } from "../components/admin/RubricEditor";
 import { ParticipantsPanel } from "../components/admin/ParticipantsPanel";
+import { SubmissionsPanel } from "../components/admin/SubmissionsPanel";
 import { ParticipationPanel } from "../components/participant/ParticipationPanel";
 
 export function ChallengeDetailsPage() {
@@ -88,6 +89,7 @@ export function ChallengeDetailsPage() {
           <div className="space-y-4">
             <RubricEditor key={challenge.rubric?.id ?? "new"} challenge={challenge} onChange={setChallenge} />
             {challenge.status !== "DRAFT" && <ParticipantsPanel challenge={challenge} />}
+            {challenge.status !== "DRAFT" && <SubmissionsPanel challenge={challenge} />}
           </div>
           {challenge.status !== "DRAFT" && (
             <Link to={`/admin/challenges/${challenge.id}/leaderboard`} className={`${button.secondary} w-fit`}>

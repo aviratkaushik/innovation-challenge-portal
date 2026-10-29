@@ -29,6 +29,7 @@ const HTTP_STATUS = {
   NOT_RANKED: 409,
   PROVISIONAL: 409,
   INVALID_CONFIGURATION: 422,
+  INVALID_LINKS: 422,
   MISSING_FIELDS: 422,
   SCORE_MISSING: 422,
   SCORE_OUT_OF_RANGE: 422,
@@ -49,6 +50,10 @@ const DEFAULT_MESSAGE: Partial<Record<ErrorCode, string>> = {
   ALREADY_PUBLISHED: "Results are published. The leaderboard can no longer be regenerated.", // MSG-12
   NOT_FOUND: "The requested item was not found.",
   NOT_REGISTERED: "You need to register for this challenge first.",
+  NOT_EDITABLE: "This item can no longer be edited.",
+  INVALID_LINKS: "Enter a valid link starting with https://.", // MSG-02
+  DEADLINE_PASSED: "The submission deadline has passed. Submission is closed.", // MSG-03
+  NOT_ELIGIBLE: "Your team does not meet the team rules.", // MSG-04
   NOT_TEAM_LEADER: "Only the team leader can do this.",
   INVALID_INVITE: "That invite code does not match any team in this challenge.",
   REGISTRATION_CLOSED: "Registration for this challenge is closed.",
