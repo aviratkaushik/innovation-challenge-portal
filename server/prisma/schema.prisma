@@ -40,6 +40,7 @@ enum LeaderboardStatus {
   NOT_GENERATED
   GENERATED
   RANKED
+  SHORTLISTED // CR-001: this round's ranking was used to shortlist into the next round
   PUBLISHED
   ARCHIVED
 }
@@ -123,6 +124,7 @@ model Challenge {
   instructions           String?
   status                 ChallengeStatus @default(DRAFT)
   cancellationReason     String?
+  currentRound           Int             @default(1) // CR-001: round being evaluated
   createdById            Int
   createdAt              DateTime        @default(now())
   updatedAt              DateTime        @updatedAt
@@ -133,7 +135,7 @@ model Challenge {
   submissions   Submission[]
   assignments   EvaluationAssignment[]
   rubric        Rubric?
-  leaderboard   Leaderboard?
+  leaderboards  Leaderboard[]
 
   @@map("challenges")
 }
@@ -203,6 +205,7 @@ model Submission {
   presentationLink String?
   sourceCodeLink   String?
   status           SubmissionStatus @default(DRAFT)
+  round            Int              @default(1) // CR-001: highest evaluation round reached (shortlisting)
   submittedAt      DateTime?
   createdAt        DateTime         @default(now())
   updatedAt        DateTime         @updatedAt
@@ -260,6 +263,7 @@ model Evaluation {
   id           Int              @id @default(autoincrement())
   submissionId Int
   evaluatorId  Int
+  round        Int              @default(1) // CR-001: round this evaluation belongs to
   comments     String?
   recordedAt   DateTime?
   status       EvaluationStatus @default(DRAFT)
@@ -268,7 +272,7 @@ model Evaluation {
   evaluator  User             @relation(fields: [evaluatorId], references: [id])
   scores     CriterionScore[]
 
-  @@unique([submissionId, evaluatorId]) // one evaluation per judge per submission; updates replace (FR-043)
+  @@unique([submissionId, evaluatorId, round]) // one evaluation per judge per submission per round; updates replace (FR-043)
   @@map("evaluations")
 }
 
@@ -289,7 +293,8 @@ model CriterionScore {
 
 model Leaderboard {
   id          Int               @id @default(autoincrement())
-  challengeId Int               @unique
+  challengeId Int
+  round       Int               @default(1) // CR-001: one leaderboard per round
   status      LeaderboardStatus @default(NOT_GENERATED)
   provisional Boolean           @default(true)
   generatedAt DateTime?
@@ -297,6 +302,7 @@ model Leaderboard {
   challenge Challenge          @relation(fields: [challengeId], references: [id], onDelete: Cascade)
   entries   LeaderboardEntry[]
 
+  @@unique([challengeId, round])
   @@map("leaderboards")
 }
 

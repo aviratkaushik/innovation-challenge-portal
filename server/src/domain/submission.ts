@@ -35,7 +35,7 @@ const TRANSITIONS: Record<SubmissionStatus, SubmissionStatus[]> = {
   DRAFT: ["SUBMITTED"],
   SUBMITTED: ["UNDER_EVALUATION"],
   UNDER_EVALUATION: ["EVALUATED"],
-  EVALUATED: [],
+  EVALUATED: ["SUBMITTED"], // CR-001: shortlisted into the next round, awaiting its evaluation
 };
 
 export function canTransition(from: SubmissionStatus, to: SubmissionStatus): boolean {

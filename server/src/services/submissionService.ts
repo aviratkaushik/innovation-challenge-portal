@@ -49,6 +49,7 @@ export async function getWorkspace(userId: number, challengeId: number) {
       minTeamSize: challenge.minTeamSize,
       maxTeamSize: challenge.maxTeamSize,
       submissionRequirements: challenge.submissionRequirements,
+      currentRound: challenge.currentRound,
     },
     team: membership
       ? { id: membership.team.id, name: membership.team.name, size: teamSizeStatus(membership.team._count.memberships, challenge) }
@@ -59,6 +60,11 @@ export async function getWorkspace(userId: number, challengeId: number) {
     submission,
     missingFields: submission ? validateRequiredFields(submission) : [],
     feedback: submission ? await feedbackForTeam(submission.id) : null, // FR-042, after results are published
+    // CR-001 FR-064: once shortlisting has happened, tell the team whether they went through.
+    shortlist:
+      submission && submission.status !== "DRAFT" && challenge.currentRound > 1
+        ? { currentRound: challenge.currentRound, reachedRound: submission.round, shortlisted: submission.round >= challenge.currentRound }
+        : null,
   };
 }
 
@@ -196,6 +202,7 @@ export async function listForChallenge(challengeId: number) {
             id: true,
             projectTitle: true,
             status: true,
+            round: true,
             submittedAt: true,
             updatedAt: true,
             _count: { select: { evaluations: { where: { status: "SAVED" } } } },

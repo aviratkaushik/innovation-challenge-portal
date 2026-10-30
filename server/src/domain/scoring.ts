@@ -80,6 +80,15 @@ export function rankEntries(entries: RankInput[]): RankedEntry[] {
   return ranked;
 }
 
+// CR-001 FR-061/FR-062: the top `count` ranked entries go through; anyone tied with the last one
+// shortlisted goes through too, so the cut never separates equal results.
+export function shortlistCut<T extends { rank: number }>(ranked: T[], count: number): T[] {
+  if (count <= 0 || ranked.length === 0) return [];
+  const sorted = [...ranked].sort((a, b) => a.rank - b.rank);
+  const cutoffRank = sorted[Math.min(count, sorted.length) - 1].rank;
+  return sorted.filter((e) => e.rank <= cutoffRank);
+}
+
 export function average(values: number[]): number {
   return values.length === 0 ? 0 : values.reduce((a, b) => a + b, 0) / values.length;
 }

@@ -259,12 +259,24 @@ challengesRouter.post(
   }),
 );
 
-// FR-047 Leaderboard Access - staff any time, everyone else once results are published
+// FR-047 Leaderboard Access - staff any round (?round=N), everyone else the published final round
+const roundQuery = z.object({ round: z.coerce.number().int().positive().optional() });
 challengesRouter.get(
   "/:id/leaderboard",
   asyncHandler(async (req, res) => {
     const { id } = idParam.parse(req.params);
-    res.json(await leaderboardService.getLeaderboard(req.user!, id));
+    res.json(await leaderboardService.getLeaderboard(req.user!, id, roundQuery.parse(req.query).round));
+  }),
+);
+
+// CR-001 FR-061 Shortlist the top N of the current round into the next round
+const shortlistBody = z.object({ count: z.number().int().positive() });
+challengesRouter.post(
+  "/:id/shortlist",
+  requireRole("ADMINISTRATOR"),
+  asyncHandler(async (req, res) => {
+    const { id } = idParam.parse(req.params);
+    res.json(await resultService.shortlist(req.user!.id, id, shortlistBody.parse(req.body).count));
   }),
 );
 

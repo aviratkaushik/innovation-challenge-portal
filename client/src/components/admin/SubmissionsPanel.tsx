@@ -11,6 +11,7 @@ interface Row {
     id: number;
     projectTitle: string;
     status: SubmissionStatus;
+    round: number;
     submittedAt: string | null;
     updatedAt: string;
     evaluationsSaved: number;
@@ -61,6 +62,9 @@ export function SubmissionsPanel({ challenge }: { challenge: ChallengeDetails })
                   </span>
                 </span>
                 <span className="flex items-center gap-2">
+                  {r.submission && r.submission.round > 1 && (
+                    <span className="rounded bg-purple-100 px-2 py-0.5 text-xs font-medium text-purple-800">Round {r.submission.round}</span>
+                  )}
                   <span className={`rounded px-2 py-0.5 text-xs font-medium ${STATUS_STYLE[status]}`}>
                     {status === "NONE" ? "Not started" : status.replace("_", " ").toLowerCase()}
                   </span>

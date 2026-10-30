@@ -31,6 +31,9 @@ export function LeaderboardTable({ lb, staff }: { lb: Leaderboard; staff: boolea
                 <td className="px-3 py-2">
                   {e.teamName}
                   {e.isMine && <span className="ml-1 text-xs text-blue-700">(your team)</span>}
+                  {staff && e.advanced && (
+                    <span className="ml-2 rounded bg-purple-100 px-1.5 py-0.5 text-xs text-purple-800">→ Round {lb.round + 1}</span>
+                  )}
                 </td>
                 <td className="px-3 py-2">
                   {staff ? (

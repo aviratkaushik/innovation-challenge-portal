@@ -29,6 +29,7 @@ export function AssignedSubmissionsPage() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-semibold">
                 <Link to={`/challenges/${challenge.id}`} className="hover:underline">{challenge.title}</Link>
+                {challenge.currentRound > 1 && <span className="ml-2 text-sm font-normal text-purple-800">Round {challenge.currentRound} · shortlisted proposals</span>}
               </h2>
               <span className="flex items-center gap-2 text-sm text-gray-600">
                 {submissions.length > 0 && `${done} of ${submissions.length} evaluated`}

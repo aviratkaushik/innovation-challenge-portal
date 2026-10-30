@@ -89,7 +89,10 @@ export function EvaluationFormPage() {
         </section>
 
         <section className="space-y-3">
-          <h2 className="font-semibold">Evaluation{form.rubric ? ` – Rubric: ${form.rubric.title}` : ""}</h2>
+          <h2 className="font-semibold">
+            Evaluation{form.round > 1 ? ` – Round ${form.round}` : ""}
+            {form.rubric ? ` – Rubric: ${form.rubric.title}` : ""}
+          </h2>
           <ErrorBox lines={errors} />
           {form.closedReason && <p className="rounded border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">{form.closedReason}</p>}
           {!form.rubric ? (

@@ -120,6 +120,7 @@ export interface Workspace {
     minTeamSize: number | null;
     maxTeamSize: number | null;
     submissionRequirements: string | null;
+    currentRound: number;
   };
   team: { id: number; name: string; size: TeamSize } | null;
   eligibility: { registered: boolean; teamMember: boolean; teamSizeValid: boolean; teamId: number | null };
@@ -128,9 +129,11 @@ export interface Workspace {
   submission: Submission | null;
   missingFields: string[];
   feedback: TeamFeedback[] | null; // after results are published
+  shortlist: { currentRound: number; reachedRound: number; shortlisted: boolean } | null; // CR-001 FR-064
 }
 
 export interface TeamFeedback {
+  round: number;
   evaluator: string;
   comments: string | null;
   scores: { label: string; maxScore: number; score: number | null }[];
@@ -139,7 +142,7 @@ export interface TeamFeedback {
 
 // GET /evaluator/submissions - UI-05 Assigned Submissions
 export interface AssignedChallenge {
-  challenge: { id: number; title: string; status: ChallengeStatus; evaluationOpen: boolean };
+  challenge: { id: number; title: string; status: ChallengeStatus; currentRound: number; evaluationOpen: boolean };
   submissions: {
     id: number;
     projectTitle: string;
@@ -154,16 +157,21 @@ export interface AssignedChallenge {
 export interface EvaluationForm {
   submission: SubmissionFields & { id: number; status: SubmissionStatus; submittedAt: string; teamName: string };
   challenge: { id: number; title: string; status: ChallengeStatus };
+  round: number;
   rubric: { title: string; criteria: Criterion[] } | null;
   canEvaluate: boolean;
   closedReason: string | null;
   myEvaluation: { id: number; comments: string | null; recordedAt: string; scores: Record<string, number>; total: number } | null;
 }
 
+export type LeaderboardStatus = "NOT_GENERATED" | "GENERATED" | "RANKED" | "SHORTLISTED" | "PUBLISHED" | "ARCHIVED";
+
 // GET /challenges/:id/leaderboard - UI-07 (staff fields only for administrators and management)
 export interface Leaderboard {
   challenge: { id: number; title: string; status: ChallengeStatus };
-  status: "NOT_GENERATED" | "GENERATED" | "RANKED" | "PUBLISHED" | "ARCHIVED";
+  round: number;
+  currentRound: number;
+  status: LeaderboardStatus;
   provisional: boolean;
   generatedAt: string | null;
   evaluatorsAssigned: number;
@@ -172,6 +180,8 @@ export interface Leaderboard {
   stale?: boolean;
   canGenerate?: boolean;
   canPublish?: boolean;
+  canShortlist?: boolean;
+  rounds?: { round: number; status: LeaderboardStatus }[];
   entries: {
     rank: number;
     aggregateScore: number;
@@ -181,6 +191,7 @@ export interface Leaderboard {
     submittedAt: string;
     tied: boolean;
     evaluationsSaved: number;
+    advanced: boolean; // shortlisted into a later round
     isMine: boolean;
   }[];
 }
@@ -188,8 +199,10 @@ export interface Leaderboard {
 // GET /submissions/:id/evaluations - administrators
 export interface EvaluationList {
   assigned: number;
+  roundReached: number;
   criteria: Criterion[];
   evaluations: {
+    round: number;
     evaluator: { id: number; name: string };
     recordedAt: string;
     comments: string | null;

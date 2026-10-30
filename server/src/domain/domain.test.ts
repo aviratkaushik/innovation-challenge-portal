@@ -58,6 +58,7 @@ describe("submission rules", () => {
     expect(canTransition("DRAFT", "SUBMITTED")).toBe(true);
     expect(canTransition("DRAFT", "EVALUATED")).toBe(false);
     expect(canTransition("EVALUATED", "DRAFT")).toBe(false);
+    expect(canTransition("EVALUATED", "SUBMITTED")).toBe(true); // CR-001: shortlisted into the next round
     expect(isEditable("DRAFT")).toBe(true);
     expect(isEditable("SUBMITTED")).toBe(false);
   });

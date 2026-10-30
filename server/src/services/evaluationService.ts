@@ -1,5 +1,7 @@
 // Evaluation Module (A5 component) - IEvaluationService (A7 Section 58.6).
 // UC-008 Evaluate Submission, FR-039 to FR-044, BR-008. saveEvaluation() follows CS-02 (A7 Section 59.4).
+// CR-001: evaluations belong to the challenge's current round; only submissions shortlisted into that
+// round can be scored (FR-060, FR-063, BR-011).
 import { prisma } from "../lib/prisma.js";
 import { audit } from "../lib/audit.js";
 import { AppError } from "../lib/errors.js";
@@ -31,6 +33,7 @@ export async function getAssignedSubmissions(evaluatorId: number) {
           id: true,
           title: true,
           status: true,
+          currentRound: true,
           rubric: { select: { criteria: { select: { id: true, weight: true, maxScore: true } } } },
           submissions: {
             where: { status: { in: ["SUBMITTED", "UNDER_EVALUATION", "EVALUATED"] } },
@@ -39,9 +42,10 @@ export async function getAssignedSubmissions(evaluatorId: number) {
               id: true,
               projectTitle: true,
               status: true,
+              round: true,
               submittedAt: true,
               team: { select: { name: true } },
-              evaluations: { where: { evaluatorId }, select: { status: true, recordedAt: true, scores: true } },
+              evaluations: { where: { evaluatorId }, select: { status: true, round: true, recordedAt: true, scores: true } },
             },
           },
         },
@@ -50,9 +54,10 @@ export async function getAssignedSubmissions(evaluatorId: number) {
   });
 
   return assignments.map(({ challenge: c }) => ({
-    challenge: { id: c.id, title: c.title, status: c.status, evaluationOpen: isEvaluationOpen(c.status) },
-    submissions: c.submissions.map((s) => {
-      const mine = s.evaluations[0];
+    challenge: { id: c.id, title: c.title, status: c.status, currentRound: c.currentRound, evaluationOpen: isEvaluationOpen(c.status) },
+    // Only proposals shortlisted into the current round (BR-011).
+    submissions: c.submissions.filter((s) => s.round >= c.currentRound).map((s) => {
+      const mine = s.evaluations.find((e) => e.round === c.currentRound);
       return {
         id: s.id,
         projectTitle: s.projectTitle,
@@ -72,16 +77,20 @@ export async function getEvaluationForm(evaluatorId: number, submissionId: numbe
     where: { id: submissionId },
     include: {
       team: { select: { name: true } },
-      challenge: { select: { id: true, title: true, status: true, rubric: { include: { criteria: { orderBy: { id: "asc" } } } } } },
+      challenge: {
+        select: { id: true, title: true, status: true, currentRound: true, rubric: { include: { criteria: { orderBy: { id: "asc" } } } } },
+      },
       evaluations: { where: { evaluatorId }, include: { scores: true } },
     },
   });
   // Unassigned evaluators and drafts get "not found" so unreleased ideas stay private (NFR-006).
   if (!s || !EVALUABLE.includes(s.status) || !(await activeAssignment(evaluatorId, s.challengeId))) throw new AppError("NOT_FOUND");
 
-  const mine = s.evaluations[0];
+  const round = s.challenge.currentRound;
+  const mine = s.evaluations.find((e) => e.round === round);
   const criteria = s.challenge.rubric?.criteria ?? [];
-  const open = isEvaluationOpen(s.challenge.status);
+  const inRound = s.round >= round;
+  const open = isEvaluationOpen(s.challenge.status) && inRound;
   return {
     submission: {
       id: s.id,
@@ -96,13 +105,16 @@ export async function getEvaluationForm(evaluatorId: number, submissionId: numbe
       teamName: s.team.name,
     },
     challenge: { id: s.challenge.id, title: s.challenge.title, status: s.challenge.status },
+    round,
     rubric: s.challenge.rubric ? { title: s.challenge.rubric.title, criteria } : null,
     canEvaluate: open && criteria.length > 0,
     closedReason: open
       ? null
-      : s.challenge.status === "PUBLISHED" || s.challenge.status === "REGISTRATION_CLOSED"
-        ? "Scoring opens when the administrator starts evaluation for this challenge."
-        : "Results are published, so evaluations can no longer be changed.",
+      : !inRound && isEvaluationOpen(s.challenge.status)
+        ? `This proposal was not shortlisted for round ${round}.`
+        : s.challenge.status === "PUBLISHED" || s.challenge.status === "REGISTRATION_CLOSED"
+          ? "Scoring opens when the administrator starts evaluation for this challenge."
+          : "Results are published, so evaluations can no longer be changed.",
     myEvaluation:
       mine?.status === "SAVED"
         ? {
@@ -133,6 +145,8 @@ export async function saveEvaluation(evaluatorId: number, submissionId: number, 
         : "Scoring opens when the administrator starts evaluation for this challenge.",
     );
   }
+  const round = s.challenge.currentRound;
+  if (s.round < round) throw new AppError("NOT_AVAILABLE", `This proposal was not shortlisted for round ${round}.`); // BR-011
 
   const rubric = await prisma.rubric.findUnique({ where: { challengeId: s.challengeId }, include: { criteria: { orderBy: { id: "asc" } } } });
   if (!rubric || rubric.criteria.length === 0) {
@@ -156,10 +170,10 @@ export async function saveEvaluation(evaluatorId: number, submissionId: number, 
     // when deciding whether it is now fully evaluated.
     const [locked] = await tx.$queryRaw<{ status: string }[]>`SELECT status FROM submissions WHERE id = ${submissionId} FOR UPDATE`;
 
-    // One evaluation per evaluator per submission; saving again updates it (FR-043).
+    // One evaluation per evaluator per submission per round; saving again updates it (FR-043).
     const evaluation = await tx.evaluation.upsert({
-      where: { submissionId_evaluatorId: { submissionId, evaluatorId } },
-      create: { submissionId, evaluatorId, comments, status: "SAVED", recordedAt: new Date() },
+      where: { submissionId_evaluatorId_round: { submissionId, evaluatorId, round } },
+      create: { submissionId, evaluatorId, round, comments, status: "SAVED", recordedAt: new Date() },
       update: { comments, status: "SAVED", recordedAt: new Date() },
     });
     await tx.criterionScore.deleteMany({ where: { evaluationId: evaluation.id } });
@@ -169,7 +183,7 @@ export async function saveEvaluation(evaluatorId: number, submissionId: number, 
 
     const [saved, active] = await Promise.all([
       tx.evaluation.count({
-        where: { submissionId, status: "SAVED", evaluator: { assignments: { some: { challengeId: s.challengeId, status: "ACTIVE" } } } },
+        where: { submissionId, round, status: "SAVED", evaluator: { assignments: { some: { challengeId: s.challengeId, status: "ACTIVE" } } } },
       }),
       tx.evaluationAssignment.count({ where: { challengeId: s.challengeId, status: "ACTIVE" } }),
     ]);
@@ -177,8 +191,8 @@ export async function saveEvaluation(evaluatorId: number, submissionId: number, 
     const status = submissionStatusAfterEvaluation(current, saved, active);
     if (status !== current) await tx.submission.update({ where: { id: submissionId }, data: { status } });
 
-    await audit(tx, evaluatorId, "EVALUATION_SAVED", "Submission", submissionId, { evaluationId: evaluation.id });
-    return { evaluationId: evaluation.id, submissionStatus: status };
+    await audit(tx, evaluatorId, "EVALUATION_SAVED", "Submission", submissionId, { evaluationId: evaluation.id, round });
+    return { evaluationId: evaluation.id, submissionStatus: status, round };
   });
 
   return {
@@ -197,7 +211,7 @@ export async function listEvaluations(submissionId: number) {
       challenge: { select: { rubric: { include: { criteria: { orderBy: { id: "asc" } } } } } },
       evaluations: {
         where: { status: "SAVED" },
-        orderBy: { recordedAt: "asc" },
+        orderBy: [{ round: "asc" }, { recordedAt: "asc" }],
         include: { evaluator: { select: { id: true, name: true } }, scores: true },
       },
     },
@@ -207,8 +221,10 @@ export async function listEvaluations(submissionId: number) {
   const assigned = await prisma.evaluationAssignment.count({ where: { challengeId: s.challengeId, status: "ACTIVE" } });
   return {
     assigned,
+    roundReached: s.round,
     criteria: criteria.map((c) => ({ id: c.id, label: c.label, weight: c.weight, maxScore: c.maxScore })),
     evaluations: s.evaluations.map((e) => ({
+      round: e.round,
       evaluator: e.evaluator,
       recordedAt: e.recordedAt,
       comments: e.comments,
@@ -225,14 +241,15 @@ export async function feedbackForTeam(submissionId: number) {
     where: { id: submissionId },
     include: {
       challenge: { select: { status: true, rubric: { include: { criteria: { orderBy: { id: "asc" } } } } } },
-      evaluations: { where: { status: "SAVED" }, orderBy: { recordedAt: "asc" }, include: { scores: true } },
+      evaluations: { where: { status: "SAVED" }, orderBy: [{ round: "asc" }, { recordedAt: "asc" }], include: { scores: true } },
     },
   });
   if (!s || !["RESULTS_PUBLISHED", "COMPLETED"].includes(s.challenge.status)) return null;
   const criteria = s.challenge.rubric?.criteria ?? [];
-  // Evaluators stay anonymous to participants.
-  return s.evaluations.map((e, i) => ({
-    evaluator: `Evaluator ${i + 1}`,
+  // Evaluators stay anonymous to participants; numbering restarts in each round.
+  return s.evaluations.map((e, i, all) => ({
+    round: e.round,
+    evaluator: `Evaluator ${all.slice(0, i + 1).filter((o) => o.round === e.round).length}`,
     comments: e.comments,
     scores: criteria.map((c) => ({ label: c.label, maxScore: c.maxScore, score: e.scores.find((sc) => sc.criterionId === c.id)?.score ?? null })),
     total: totalOf(criteria, e.scores),

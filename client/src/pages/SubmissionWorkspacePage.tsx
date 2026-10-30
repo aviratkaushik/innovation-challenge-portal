@@ -128,7 +128,10 @@ export function SubmissionWorkspacePage() {
             Proposal submitted on {new Date(submission.submittedAt!).toLocaleDateString()} at{" "}
             {new Date(submission.submittedAt!).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}. Status: Submitted.
           </p>
-          <p className="mt-1 text-sm text-green-800">Editing is now locked. Your team will see feedback here once results are published.</p>
+          <p className="mt-1 text-sm text-green-800">
+            Editing is now locked.
+            {ws.feedback ? " Results are published — your evaluator feedback is below." : " Your team will see feedback here once results are published."}
+          </p>
         </div>
       )}
 
@@ -148,6 +151,19 @@ export function SubmissionWorkspacePage() {
 
       <ErrorBox lines={errors} />
       {notice && <p role="status" className="rounded bg-green-50 p-2 text-sm text-green-800">{notice}</p>}
+
+      {/* CR-001 FR-064 shortlisting announcement */}
+      {ws.shortlist &&
+        (ws.shortlist.shortlisted ? (
+          <p role="status" className="rounded-lg border border-purple-300 bg-purple-50 p-3 text-sm text-purple-900">
+            🎉 Your proposal has been shortlisted for round {ws.shortlist.currentRound}. Judges will evaluate it again.
+          </p>
+        ) : (
+          <p role="status" className="rounded-lg border bg-white p-3 text-sm text-gray-700">
+            Your proposal was not shortlisted beyond round {ws.shortlist.reachedRound}. Thank you for taking part.
+            {ws.feedback ? " Your evaluator feedback is below." : " Feedback will appear here once results are published."}
+          </p>
+        ))}
 
       {team && (ws.canEdit ? (
         <form onSubmit={(e) => e.preventDefault()} className="space-y-4 rounded-lg border bg-white p-4">
@@ -201,8 +217,9 @@ export function SubmissionWorkspacePage() {
         <section className="space-y-3 rounded-lg border bg-white p-4">
           <h2 className="font-semibold">Evaluator feedback</h2>
           {ws.feedback.map((f) => (
-            <div key={f.evaluator} className="space-y-1 border-t pt-3 text-sm first:border-t-0 first:pt-0">
+            <div key={`${f.round}-${f.evaluator}`} className="space-y-1 border-t pt-3 text-sm first:border-t-0 first:pt-0">
               <p className="font-medium">
+                {ws.feedback!.some((o) => o.round > 1) && `Round ${f.round} · `}
                 {f.evaluator} · {f.total.toFixed(2)} / 100
               </p>
               <p className="text-gray-600">{f.scores.map((sc) => `${sc.label} ${sc.score ?? "–"}/${sc.maxScore}`).join(" · ")}</p>

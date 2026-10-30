@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { scoreProblems, submissionStatusAfterEvaluation } from "./scoring.js";
+import { scoreProblems, shortlistCut, submissionStatusAfterEvaluation } from "./scoring.js";
 
 const criteria = [
   { id: 1, label: "Innovation", weight: 30, maxScore: 10 },
@@ -40,5 +40,28 @@ describe("submission status after an evaluation is saved", () => {
 
   it("never moves backwards", () => {
     expect(submissionStatusAfterEvaluation("EVALUATED", 1, 3)).toBe("EVALUATED");
+  });
+});
+
+describe("shortlist cut (CR-001 FR-061, FR-062)", () => {
+  const ranked = [
+    { id: "a", rank: 1 },
+    { id: "b", rank: 2 },
+    { id: "c", rank: 3 },
+    { id: "d", rank: 3 },
+    { id: "e", rank: 5 },
+  ];
+
+  it("takes the top N", () => {
+    expect(shortlistCut(ranked, 2).map((e) => e.id)).toEqual(["a", "b"]);
+  });
+
+  it("includes everyone tied with the last shortlisted entry", () => {
+    expect(shortlistCut(ranked, 3).map((e) => e.id)).toEqual(["a", "b", "c", "d"]);
+  });
+
+  it("handles N larger than the field and N of zero", () => {
+    expect(shortlistCut(ranked, 10)).toHaveLength(5);
+    expect(shortlistCut(ranked, 0)).toEqual([]);
   });
 });

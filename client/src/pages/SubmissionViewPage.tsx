@@ -48,6 +48,7 @@ export function SubmissionViewPage() {
               <table className="w-full text-sm">
                 <thead className="text-left text-gray-500">
                   <tr>
+                    {evals.roundReached > 1 && <th className="py-1 pr-3 font-normal">Round</th>}
                     <th className="py-1 pr-3 font-normal">Evaluator</th>
                     {evals.criteria.map((c) => (
                       <th key={c.id} className="py-1 pr-3 font-normal">
@@ -60,7 +61,8 @@ export function SubmissionViewPage() {
                 </thead>
                 <tbody>
                   {evals.evaluations.map((e) => (
-                    <tr key={e.evaluator.id} className="border-t align-top">
+                    <tr key={`${e.round}-${e.evaluator.id}`} className="border-t align-top">
+                      {evals.roundReached > 1 && <td className="py-2 pr-3">{e.round}</td>}
                       <td className="py-2 pr-3">
                         {e.evaluator.name}
                         <div className="text-xs text-gray-500">{formatDateTime(e.recordedAt)}</div>
