@@ -155,6 +155,10 @@ const ACTION_LABELS: Record<string, string> = {
   LEADERBOARD_GENERATED: "generated the leaderboard",
   SHORTLISTED: "shortlisted teams",
   RESULTS_PUBLISHED: "published results",
+  USER_CREATED: "added a user account",
+  USER_ROLE_CHANGED: "changed a user's role",
+  USER_DEACTIVATED: "deactivated a user account",
+  USER_REACTIVATED: "reactivated a user account",
 };
 
 export function describeAction(action: string): string {

@@ -14,6 +14,7 @@ const MENU: Record<Role, { to: string; label: string }[]> = {
     { to: "/challenges", label: "Manage challenges" },
     { to: "/admin/challenges/new", label: "Create a challenge" },
     { to: "/reports", label: "Reports" },
+    { to: "/admin/users", label: "Users and roles" },
   ],
   MANAGEMENT: [
     { to: "/reports", label: "Innovation activity report" },
@@ -27,7 +28,7 @@ export function DashboardPage() {
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold">Welcome, {user.name}</h1>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {MENU[user.role].map((item) => (
           <Link key={item.to} to={item.to} className="rounded-lg border bg-white p-4 hover:border-blue-500">
             {item.label}

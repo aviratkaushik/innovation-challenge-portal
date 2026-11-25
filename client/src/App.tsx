@@ -15,6 +15,7 @@ import { EvaluationFormPage } from "./pages/EvaluationFormPage";
 import { LeaderboardPage } from "./pages/LeaderboardPage";
 import { ReportsPage } from "./pages/ReportsPage";
 import { ChallengeReportPage } from "./pages/ChallengeReportPage";
+import { UsersPage } from "./pages/UsersPage";
 import { NotificationBell } from "./components/NotificationBell";
 
 function Protected({ roles, children }: { roles?: Role[]; children: ReactNode }) {
@@ -84,6 +85,7 @@ export function App() {
         path="/reports/challenges/:id"
         element={<Protected roles={["ADMINISTRATOR", "MANAGEMENT"]}><ChallengeReportPage /></Protected>}
       />
+      <Route path="/admin/users" element={<Protected roles={["ADMINISTRATOR"]}><UsersPage /></Protected>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

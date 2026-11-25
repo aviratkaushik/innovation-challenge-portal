@@ -374,3 +374,14 @@ export interface AdminDashboard {
   }[];
   recentActivity: { id: number; who: string; role: Role | null; what: string; challenge: { id: number; title: string } | null; at: string }[];
 }
+
+// ---------- Users and roles (UC-002, FR-004) ----------
+
+export interface ManagedUser extends User {
+  studentId: string | null;
+  staffId: string | null;
+  isActive: boolean;
+  createdAt: string;
+  activeRegistrations: number; // in running challenges
+  activeAssignments: number;
+}

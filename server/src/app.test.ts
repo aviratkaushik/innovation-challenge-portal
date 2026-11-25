@@ -1,12 +1,20 @@
 // API tests that need no database: health check and the RBAC filter (FR-005, NFR-004, NFR-005).
 import request from "supertest";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createApp } from "./app.js";
 import { SESSION_COOKIE, signSession } from "./middleware/auth.js";
 
+// The RBAC filter reads the user's current role from the database; stand in for it here.
+const ROLE_BY_ID = { 1: "PARTICIPANT", 2: "EVALUATOR", 3: "ADMINISTRATOR" } as const;
+vi.mock("./services/userService.js", () => ({
+  sessionUser: async (id: 1 | 2 | 3) => ({ id, role: ROLE_BY_ID[id], isActive: true }),
+}));
+
 const app = createApp();
-const cookieFor = (role: "PARTICIPANT" | "EVALUATOR" | "ADMINISTRATOR") =>
-  `${SESSION_COOKIE}=${signSession({ id: 1, role })}`;
+const cookieFor = (role: "PARTICIPANT" | "EVALUATOR" | "ADMINISTRATOR") => {
+  const id = Number(Object.entries(ROLE_BY_ID).find(([, r]) => r === role)![0]);
+  return `${SESSION_COOKIE}=${signSession({ id, role })}`;
+};
 
 describe("API", () => {
   it("reports health", async () => {

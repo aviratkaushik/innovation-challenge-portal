@@ -29,6 +29,9 @@ const HTTP_STATUS = {
   NOT_RANKED: 409,
   PROVISIONAL: 409,
   LEADERBOARD_STALE: 409,
+  SELF_CHANGE: 409,
+  USER_IN_USE: 409,
+  EMAIL_TAKEN: 409,
   INVALID_CONFIGURATION: 422,
   INVALID_LINKS: 422,
   MISSING_FIELDS: 422,
@@ -68,6 +71,8 @@ const DEFAULT_MESSAGE: Partial<Record<ErrorCode, string>> = {
   ALREADY_IN_TEAM: "You are already in a team for this challenge. Leave it first.",
   TEAM_NAME_TAKEN: "Another team in this challenge already uses that name.",
   TEAM_LOCKED: "This team has submitted its proposal, so its members can no longer change.",
+  SELF_CHANGE: "You cannot change your own role or deactivate your own account.",
+  EMAIL_TAKEN: "Another account already uses that email address.",
   NOT_IMPLEMENTED: "This feature has not been implemented yet.",
 };
 
