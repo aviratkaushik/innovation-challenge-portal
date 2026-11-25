@@ -13,3 +13,18 @@ Team T087 · Innovation Challenge Management Portal · UC-007, UC-008, UC-010. S
 | Requirement coverage | 28 of 28 designed (100%); 27 of 28 executed (96.43%) |
 | Test Pass Percentage | 22/24 x 100 = 91.67% |
 | Test Execution Percentage | 24/25 x 100 = 96.00% |
+
+## After re-test (25/11/2026, increment I7)
+
+| Measure | Value |
+|---|---|
+| Designed | 25 |
+| Executed | 25 |
+| Passed | 25 |
+| Failed | 0 |
+| Not executed | 0 |
+| Defects | 2 found, 2 fixed (DEF-01, DEF-02) |
+| Requirement coverage | 28 of 28 designed and executed (100%); 28 met |
+| Test Pass Percentage | 25/25 x 100 = 100.00% |
+| Test Execution Percentage | 25/25 x 100 = 100.00% |
+| Full regression suite | 170 of 170 passed |

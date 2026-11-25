@@ -4,19 +4,19 @@ import type { Prisma, Role, Submission } from "@prisma/client";
 import { prisma } from "../lib/prisma.js";
 import { audit } from "../lib/audit.js";
 import { AppError } from "../lib/errors.js";
+import { formatDateTime } from "../lib/format.js";
 import { isSubmissionOpen } from "../domain/challenge.js";
 import { invalidLinks, isEditable, validateRequiredFields } from "../domain/submission.js";
 import { teamSizeStatus } from "../domain/team.js";
 import { checkEligibility } from "./participationService.js";
 import { feedbackForTeam } from "./evaluationService.js";
+import { notifyUsers } from "./notificationService.js";
 
 export type SubmissionData = Partial<
   Pick<Submission, "projectTitle" | "problemStatement" | "proposedSolution" | "proposalLink" | "presentationLink" | "sourceCodeLink">
 >;
 
 
-const formatDeadline = (d: Date | null) =>
-  d ? d.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }) : "not set";
 
 async function myTeam(userId: number, challengeId: number) {
   return prisma.teamMembership.findFirst({
@@ -136,13 +136,21 @@ export async function submitProposal(participantId: number, submissionId: number
     });
     if (count === 0) throw new AppError("NOT_EDITABLE", "This proposal has already been submitted.");
     await audit(tx, participantId, "SUBMISSION_SUBMITTED", "Submission", submissionId);
+    // The whole team learns the proposal is in (MSG-05 is only shown to the person who submitted).
+    const members = await tx.teamMembership.findMany({ where: { teamId: s.teamId, status: "ACTIVE" }, select: { userId: true } });
+    await notifyUsers(tx, members.map((m) => m.userId), {
+      type: "SUBMISSION_CONFIRMED",
+      title: `Proposal submitted for ${ch.title}`,
+      body: `“${s.projectTitle}” was submitted on ${formatDateTime(now)}. Editing is now locked.`,
+      link: `/challenges/${ch.id}/submission`,
+      challengeId: ch.id,
+    });
   });
-  // TODO(I7): submission confirmation notification to the team.
   return { submissionId, status: "SUBMITTED" as const, submittedAt: now }; // SubmissionResult
 }
 
 function deadlinePassed(deadline: Date | null) {
-  return new AppError("DEADLINE_PASSED", `The submission deadline (${formatDeadline(deadline)}) has passed. Submission is closed.`);
+  return new AppError("DEADLINE_PASSED", `The submission deadline (${formatDateTime(deadline)}) has passed. Submission is closed.`);
 }
 
 async function loadForTeamMember(userId: number, submissionId: number) {

@@ -5,6 +5,7 @@
 import { prisma } from "../lib/prisma.js";
 import { audit } from "../lib/audit.js";
 import { AppError } from "../lib/errors.js";
+import { notifyAdministrator } from "./notificationService.js";
 import { scoreProblems, submissionStatusAfterEvaluation, weightedTotal } from "../domain/scoring.js";
 
 // Scores are entered once the administrator has started evaluation (the rubric is then locked) and
@@ -150,8 +151,17 @@ export async function saveEvaluation(evaluatorId: number, submissionId: number, 
 
   const rubric = await prisma.rubric.findUnique({ where: { challengeId: s.challengeId }, include: { criteria: { orderBy: { id: "asc" } } } });
   if (!rubric || rubric.criteria.length === 0) {
-    // UC-008 alt. 2, AC-04, MSG-07. TODO(I7): notify the administrator through INotificationService.
-    await prisma.$transaction((tx) => audit(tx, evaluatorId, "RUBRIC_UNAVAILABLE_REPORTED", "Challenge", s.challengeId));
+    // UC-008 alt. 2, AC-04, MSG-07: INotificationService.notifyAdministrator() (fixes DEF-01).
+    await prisma.$transaction(async (tx) => {
+      await audit(tx, evaluatorId, "RUBRIC_UNAVAILABLE_REPORTED", "Challenge", s.challengeId);
+      await notifyAdministrator(tx, s.challengeId, {
+        type: "RUBRIC_UNAVAILABLE",
+        title: `Evaluation blocked: ${s.challenge.title} has no rubric`,
+        body: `An evaluator tried to score “${s.projectTitle || "a proposal"}”, but the challenge has no evaluation criteria. Add the rubric on the challenge page.`,
+        link: `/challenges/${s.challengeId}`,
+        dedupe: `rubric-missing:${s.challengeId}`, // one alert per challenge, however many evaluators try
+      });
+    });
     throw new AppError("RUBRIC_UNAVAILABLE");
   }
 

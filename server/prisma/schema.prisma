@@ -101,6 +101,7 @@ model User {
   assignments       EvaluationAssignment[]
   evaluations       Evaluation[]
   auditLogs         AuditLog[]
+  notifications     Notification[]
 
   @@map("users")
 }
@@ -136,6 +137,7 @@ model Challenge {
   assignments   EvaluationAssignment[]
   rubric        Rubric?
   leaderboards  Leaderboard[]
+  notifications Notification[]
 
   @@map("challenges")
 }
@@ -318,6 +320,40 @@ model LeaderboardEntry {
 
   @@unique([leaderboardId, submissionId])
   @@map("leaderboard_entries")
+}
+
+// ---------- Notifications (increment I7: FR-050 to FR-054, INotificationService A7 Section 58.6) ----------
+
+enum NotificationType {
+  CHALLENGE_ANNOUNCED     // a new challenge is published (topic: "challenge announcements")
+  REGISTRATION_CONFIRMED  // FR-050
+  DEADLINE_REMINDER       // FR-051
+  CHALLENGE_UPDATED       // FR-052
+  SUBMISSION_CONFIRMED    // teammates learn the proposal was submitted (FR-038)
+  EVALUATION_OPEN         // assigned evaluators: scoring is open for a round
+  SHORTLIST_RESULT        // CR-001 FR-064
+  RESULTS_PUBLISHED       // FR-053
+  CHALLENGE_CANCELLED     // FR-054
+  RUBRIC_UNAVAILABLE      // UC-008 alt. 2: notifyAdministrator()
+}
+
+model Notification {
+  id          Int              @id @default(autoincrement())
+  userId      Int
+  type        NotificationType
+  title       String
+  body        String
+  link        String?          // page in the portal the notification points to
+  challengeId Int?
+  dedupeKey   String?          @unique // stops repeat reminders, e.g. "reminder:submission:4:12"
+  readAt      DateTime?
+  createdAt   DateTime         @default(now())
+
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  challenge Challenge? @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+  @@map("notifications")
 }
 
 // ---------- Audit trail (NFR-007, NFR-020) ----------

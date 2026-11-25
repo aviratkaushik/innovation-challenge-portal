@@ -211,6 +211,22 @@ export interface EvaluationList {
   }[];
 }
 
+// GET /notifications - increment I7
+export interface NotificationItem {
+  id: number;
+  type: string;
+  title: string;
+  body: string;
+  link: string | null;
+  readAt: string | null;
+  createdAt: string;
+}
+
+export interface NotificationList {
+  items: NotificationItem[];
+  unreadCount: number;
+}
+
 // GET /submissions/:id
 export interface SubmissionView extends Submission {
   team: { id: number; name: string; members: { id: number; name: string }[] };

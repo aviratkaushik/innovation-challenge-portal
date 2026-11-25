@@ -13,6 +13,7 @@ import { SubmissionViewPage } from "./pages/SubmissionViewPage";
 import { AssignedSubmissionsPage } from "./pages/AssignedSubmissionsPage";
 import { EvaluationFormPage } from "./pages/EvaluationFormPage";
 import { LeaderboardPage } from "./pages/LeaderboardPage";
+import { NotificationBell } from "./components/NotificationBell";
 
 function Protected({ roles, children }: { roles?: Role[]; children: ReactNode }) {
   const { user, loading } = useAuth();
@@ -35,6 +36,7 @@ function Layout({ children }: { children: ReactNode }) {
             <span className="hidden border-l pl-3 sm:inline">Innovation Challenge Portal</span>
           </Link>
           <div className="flex items-center gap-3 text-sm">
+            <NotificationBell />
             <span className="text-gray-600">
               {user?.name} · {user?.role.toLowerCase()}
             </span>

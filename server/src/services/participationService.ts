@@ -6,6 +6,8 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "../lib/prisma.js";
 import { audit } from "../lib/audit.js";
 import { AppError } from "../lib/errors.js";
+import { formatDateTime } from "../lib/format.js";
+import { notifyUsers } from "./notificationService.js";
 import { isRegistrationOpen, teamSizeAllowed } from "../domain/challenge.js";
 import { isMembershipLocked, isTeamFormationOpen, nextLeader, normalizeInviteCode, teamSizeStatus } from "../domain/team.js";
 
@@ -109,12 +111,19 @@ export async function register(userId: number, challengeId: number) {
         await tx.registration.create({ data: { challengeId, participantId: userId } });
       }
       await audit(tx, userId, "REGISTERED", "Challenge", challengeId);
+      // FR-050 registration notification
+      await notifyUsers(tx, [userId], {
+        type: "REGISTRATION_CONFIRMED",
+        title: `Registered for ${challenge.title}`,
+        body: `You are registered. Next, create or join a team of ${challenge.minTeamSize}–${challenge.maxTeamSize} and submit before ${formatDateTime(challenge.submissionDeadline)}.`,
+        link: `/challenges/${challengeId}`,
+        challengeId,
+      });
     });
   } catch (e) {
     if (isUniqueViolation(e)) throw new AppError("ALREADY_REGISTERED");
     throw e;
   }
-  // TODO(I7): registration notification (FR-050).
   return getMyStatus(userId, challengeId); // FR-024 confirmation
 }
 

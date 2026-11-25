@@ -1,9 +1,12 @@
 // Challenge & Team Module (A5 component). IChallengeQuery (A7 Section 58.6) plus challenge administration.
-// FR-006 to FR-020. TODO(I2): registration (FR-021 to FR-025), teams (FR-026 to FR-030), checkEligibility() for CS-01.
+// FR-006 to FR-020; registration and teams live in participationService.ts. Sends the FR-052/FR-054 notifications.
 import type { ChallengeStatus, Prisma, Role } from "@prisma/client";
 import { prisma } from "../lib/prisma.js";
 import { audit } from "../lib/audit.js";
 import { AppError } from "../lib/errors.js";
+import { formatDateTime } from "../lib/format.js";
+import { changedFieldLabels } from "../domain/notification.js";
+import { activeParticipants, evaluatorsOf, notifyUsers, registrantsOf } from "./notificationService.js";
 import {
   availableActions,
   canEditEvaluators,
@@ -133,8 +136,22 @@ export async function updateChallenge(adminId: number, id: number, patch: Challe
   await prisma.$transaction(async (tx) => {
     await tx.challenge.update({ where: { id }, data: patch as Prisma.ChallengeUpdateInput });
     await audit(tx, adminId, "CHALLENGE_UPDATED", "Challenge", id, { fields: Object.keys(patch) });
+    // FR-052: once a challenge is live, tell registered participants and evaluators what changed.
+    const changed = changedFieldLabels(current, patch);
+    if (current.status !== "DRAFT" && changed.length) {
+      const deadline =
+        "submissionDeadline" in patch && changed.includes("Submission deadline")
+          ? ` The submission deadline is now ${formatDateTime(merged.submissionDeadline)}.`
+          : "";
+      await notifyUsers(tx, [...(await registrantsOf(tx, id)), ...(await evaluatorsOf(tx, id))], {
+        type: "CHALLENGE_UPDATED",
+        title: `${merged.title} was updated`,
+        body: `Changed: ${changed.join(", ")}.${deadline}`,
+        link: `/challenges/${id}`,
+        challengeId: id,
+      });
+    }
   });
-  // TODO(I7): notify registered participants of significant changes (FR-052).
   return getChallenge(id, "ADMINISTRATOR");
 }
 
@@ -179,9 +196,46 @@ export async function changeStatus(adminId: number, id: number, action: Challeng
     // Completed challenges keep their results as a historical record (FR-049, A5 Leaderboard states).
     if (action === "complete") await tx.leaderboard.updateMany({ where: { challengeId: id, status: "PUBLISHED" }, data: { status: "ARCHIVED" } });
     await audit(tx, adminId, `CHALLENGE_${to}`, "Challenge", id, reason ? { reason } : undefined);
+    await notifyStatusChange(tx, current, action, reason);
   });
-  // TODO(I7): announcement on publish and cancellation notification (FR-052, FR-054).
   return getChallenge(id, "ADMINISTRATOR");
+}
+
+// Challenge announcements (topic), judging open, and FR-054 cancellation notices.
+async function notifyStatusChange(
+  tx: Prisma.TransactionClient,
+  ch: { id: number; title: string; category: string | null; registrationDeadline: Date | null },
+  action: ChallengeAction,
+  reason?: string,
+) {
+  const link = `/challenges/${ch.id}`;
+  if (action === "publish") {
+    await notifyUsers(tx, await activeParticipants(tx), {
+      type: "CHALLENGE_ANNOUNCED",
+      title: `New challenge: ${ch.title}`,
+      body: `${ch.category ? `${ch.category} · ` : ""}Registration is open until ${formatDateTime(ch.registrationDeadline)}.`,
+      link,
+      challengeId: ch.id,
+    });
+  }
+  if (action === "startEvaluation") {
+    await notifyUsers(tx, await evaluatorsOf(tx, ch.id), {
+      type: "EVALUATION_OPEN",
+      title: `Scoring is open for ${ch.title}`,
+      body: "Submitted proposals are waiting for your evaluation.",
+      link: "/evaluator/submissions",
+      challengeId: ch.id,
+    });
+  }
+  if (action === "cancel") {
+    await notifyUsers(tx, [...(await registrantsOf(tx, ch.id)), ...(await evaluatorsOf(tx, ch.id))], {
+      type: "CHALLENGE_CANCELLED",
+      title: `${ch.title} has been cancelled`,
+      body: reason ? `Reason: ${reason}` : "The administrator cancelled this challenge.",
+      link,
+      challengeId: ch.id,
+    });
+  }
 }
 
 const ACTION_PAST: Record<ChallengeAction, string> = {

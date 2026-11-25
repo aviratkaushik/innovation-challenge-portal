@@ -3,7 +3,7 @@
 // Run with `npm run db:seed -w server`. It WIPES the database first so the demo always starts clean.
 // Test accounts only - every seeded user has the password below. Do not reuse it anywhere real.
 import bcrypt from "bcryptjs";
-import { PrismaClient, type ChallengeStatus, type LeaderboardStatus, type Role, type SubmissionStatus } from "@prisma/client";
+import { PrismaClient, type ChallengeStatus, type LeaderboardStatus, type NotificationType, type Role, type SubmissionStatus } from "@prisma/client";
 import { average, rankEntries, shortlistCut, weightedTotal } from "../src/domain/scoring.js";
 
 const prisma = new PrismaClient();
@@ -199,6 +199,14 @@ async function buildLeaderboard(challengeId: number, round: number, status: Lead
   return ranked;
 }
 
+// Notification history for the demo (increment I7). Anything older than a week is already read.
+async function note(userIds: number[], type: NotificationType, title: string, body: string, link: string, challengeId: number, when: Date) {
+  const read = NOW - when.getTime() > 7 * DAY ? when : null;
+  await prisma.notification.createMany({
+    data: userIds.map((userId) => ({ userId, type, title, body, link, challengeId, createdAt: when, readAt: read })),
+  });
+}
+
 const link = (slug: string) => ({
   proposal: `https://drive.google.com/demo/${slug}-proposal`,
   slides: `https://drive.google.com/demo/${slug}-slides`,
@@ -358,7 +366,7 @@ async function main() {
   // ---------------------------------------------------------------------------------------------------
   // 6. Fintech for Students — cancelled.
   // ---------------------------------------------------------------------------------------------------
-  await createChallenge(admin, {
+  const fintech = await createChallenge(admin, {
     title: "Fintech for Students",
     description: "Tools that help students budget, split expenses and save.",
     category: "Finance",
@@ -397,6 +405,36 @@ async function main() {
     await evaluate(saf[i].submissionId!, j2, safety.criteria, b, comment, at(-274));
   }
   await buildLeaderboard(safety.id, 1, "ARCHIVED", at(-272));
+
+
+  // ---------------------------------------------------------------------------------------------------
+  // Notifications (I7): what each user would have received so far.
+  // ---------------------------------------------------------------------------------------------------
+  const everyone = Array.from({ length: 14 }, (_, i) => s(i + 1));
+  const at4 = `/challenges/${green.id}`;
+  await note([s(1), s(2), s(3), s(4), s(5), s(6), s(7), s(8)], "SHORTLIST_RESULT", "Your team is shortlisted for round 2", "Your proposal for Green Campus Challenge 2026 goes through to round 2. The judges will evaluate it again.", `${at4}/submission`, green.id, at(-13));
+  await note([s(9), s(10), s(11), s(12)], "SHORTLIST_RESULT", "Your team was not shortlisted", "Your proposal for Green Campus Challenge 2026 did not go beyond round 1. Thank you for taking part — feedback will be shared when results are published.", `${at4}/submission`, green.id, at(-13));
+  await note([j1, j2], "EVALUATION_OPEN", "Round 2 scoring is open for Green Campus Challenge 2026", "3 shortlisted proposals are waiting for your evaluation.", "/evaluator/submissions", green.id, at(-13));
+  const greenResults: [number[], string][] = [
+    [[s(4), s(5)], "AquaLoop ranked #1 of 3 with 88.75 / 100. Evaluator feedback is in your Submission Workspace."],
+    [[s(1), s(2), s(3)], "Solar Sprouts ranked #2 of 3 with 79.75 / 100. Evaluator feedback is in your Submission Workspace."],
+    [[s(6), s(7), s(8)], "ZeroWaste Crew ranked #3 of 3 with 74.00 / 100. Evaluator feedback is in your Submission Workspace."],
+    [[s(9), s(10), s(11), s(12)], "Your team reached round 1. See the final ranking and your evaluator feedback."],
+  ];
+  for (const [ids, body] of greenResults) await note(ids, "RESULTS_PUBLISHED", "Results are out for Green Campus Challenge 2026", body, at4, green.id, at(-4));
+
+  await note(everyone, "CHALLENGE_ANNOUNCED", "New challenge: Smart Mobility Hackathon", "Transport · Registration is open until the deadline shown on the challenge page.", `/challenges/${mobility.id}`, mobility.id, at(-25));
+  await note([s(1), s(4), s(2), s(6), s(9), s(3), s(7), s(5), s(10), s(13)], "SUBMISSION_CONFIRMED", "Proposal submitted for Smart Mobility Hackathon", "Your team's proposal was submitted. Editing is now locked.", `/challenges/${mobility.id}/submission`, mobility.id, at(-5));
+  await note([j1, j2], "EVALUATION_OPEN", "Scoring is open for Smart Mobility Hackathon", "Submitted proposals are waiting for your evaluation.", "/evaluator/submissions", mobility.id, at(-4));
+
+  await note(everyone, "CHALLENGE_ANNOUNCED", "New challenge: Healthcare Innovation Sprint", "Healthcare · Registration is open until the deadline shown on the challenge page.", `/challenges/${health.id}`, health.id, at(-12));
+  await note([s(7), s(8), s(13), s(9)], "SUBMISSION_CONFIRMED", "Proposal submitted for Healthcare Innovation Sprint", "Your team's proposal was submitted. Editing is now locked.", `/challenges/${health.id}/submission`, health.id, at(-1));
+
+  await note(everyone, "CHALLENGE_ANNOUNCED", "New challenge: AI for Campus Services", "Artificial Intelligence · Registration is open for the next 20 days.", `/challenges/${ai.id}`, ai.id, at(-5));
+  await note([s(1), s(2), s(3), s(4), s(5)], "REGISTRATION_CONFIRMED", "Registered for AI for Campus Services", "You are registered. Next, create or join a team of 2–4 and submit before the deadline.", `/challenges/${ai.id}`, ai.id, at(-4));
+  await note([s(1), s(2), s(3), s(4), s(5)], "CHALLENGE_UPDATED", "AI for Campus Services was updated", "Changed: Instructions.", `/challenges/${ai.id}`, ai.id, at(-2));
+
+  await note([s(1), s(2), s(14)], "CHALLENGE_CANCELLED", "Fintech for Students has been cancelled", "Reason: The industry sponsor withdrew this semester. The challenge will return next semester.", `/challenges/${fintech.id}`, fintech.id, at(-3));
 
   console.log("Demo data loaded: 7 challenges, 14 students, 3 judges.");
   console.log(`All accounts use the password "${DEMO_PASSWORD}": admin@demo.test, management@demo.test, judge1-3@demo.test, student1-14@demo.test.`);

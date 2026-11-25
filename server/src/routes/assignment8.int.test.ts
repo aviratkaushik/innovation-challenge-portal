@@ -1,6 +1,6 @@
 // Lab Assignment 8 - Software Testing and Test Case Design (T087, Sections 64 to 70).
-// Every test is named after its test case ID (TC-01 to TC-24) so the run output maps directly onto the
-// test case and execution tables. TC-25 (FR-053 result notification) is not executable yet (increment I7).
+// Every test is named after its test case ID (TC-01 to TC-25) so the run output maps directly onto the
+// test case and execution tables. TC-14's notification step and TC-25 became executable with increment I7.
 //
 // Techniques: EP = Equivalence Partitioning, BVA = Boundary Value Analysis, INT = Integration, SYS = System.
 // Integration and system tests need TEST_DATABASE_URL (see server/.env.example); the domain-level parts of
@@ -418,8 +418,8 @@ describe.skipIf(!hasTestDatabase)("A8 UC-008 Evaluate Submission", () => {
     });
     expect(await prisma.evaluation.count({ where: { submissionId: noRubricSub } })).toBe(0);
     // Expected result also requires a notification addressed to the administrator (UC-008 alt. 2, INotificationService).
-    const notificationModel = (prisma as unknown as Record<string, unknown>)["notification"];
-    expect(notificationModel, "no notification is created for the administrator").toBeDefined();
+    const alert = await prisma.notification.findFirst({ where: { userId: admin.user.id, type: "RUBRIC_UNAVAILABLE", challengeId: noRubricChallengeId } });
+    expect(alert, "no notification is created for the administrator").not.toBeNull();
   });
 });
 
@@ -537,6 +537,18 @@ describe.skipIf(!hasTestDatabase)("A8 UC-010 Generate Leaderboard", () => {
     const again = await generate();
     expect(again.status).toBe(409);
     expect(again.body).toMatchObject({ code: "ALREADY_PUBLISHED", message: "Results are published. The leaderboard can no longer be regenerated." });
+  });
+
+  it("TC-25 [SYS] every member of every participating team is notified when results are published (FR-053)", async () => {
+    // Preconditions: results published in TC-23.
+    const members = await prisma.teamMembership.findMany({ where: { status: "ACTIVE", team: { challengeId } }, select: { userId: true } });
+    expect(members).toHaveLength(3); // Alpha, Beta and Gamma
+    for (const { userId } of members) {
+      const n = await prisma.notification.findFirst({ where: { userId, type: "RESULTS_PUBLISHED", challengeId } });
+      expect(n, `member ${userId} received no result notification`).not.toBeNull();
+    }
+    const alpha = await prisma.notification.findFirstOrThrow({ where: { userId: student.user.id, type: "RESULTS_PUBLISHED" } });
+    expect(alpha.body).toBe("Alpha ranked #1 of 3 with 80.00 / 100. Evaluator feedback is in your Submission Workspace.");
   });
 });
 

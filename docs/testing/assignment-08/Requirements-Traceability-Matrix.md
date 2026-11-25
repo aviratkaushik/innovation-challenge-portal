@@ -32,3 +32,11 @@ Team T087 · Innovation Challenge Management Portal · UC-007, UC-008, UC-010. S
 | NFR-004 | UC-007 | TS-06 | TC-09 (P) | Met |
 | NFR-005 | UC-007, UC-010 | TS-06 | TC-09 (P), TC-22 (P) | Met |
 | NFR-006 | UC-010 | TS-06 | TC-22 (P) | Met |
+
+## Changes after re-test (25/11/2026, increment I7)
+
+| Requirement | Test cases (result) | Status |
+|---|---|---|
+| FR-032 | TC-03 (P) | Met (was Partially met; DEF-02 fixed) |
+| FR-040 | TC-10 (P), TC-11 (P), TC-12 (P), TC-14 (P), TC-24 (P) | Met (was Partially met; DEF-01 fixed) |
+| FR-053 | TC-25 (P) | Met (was Not covered by execution) |

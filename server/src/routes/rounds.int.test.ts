@@ -131,6 +131,12 @@ describe.skipIf(!hasTestDatabase)("shortlisting and rounds (I6, CR-001)", () => 
   it("tells each team whether it was shortlisted (FR-064)", async () => {
     expect((await workspace("beta")).body.shortlist).toEqual({ currentRound: 2, reachedRound: 2, shortlisted: true });
     expect((await workspace("epsilon")).body.shortlist).toEqual({ currentRound: 2, reachedRound: 1, shortlisted: false });
+    // ...and as a notification (I7), while judges are told that round 2 scoring is open.
+    const titleFor = async (team: TeamName) =>
+      (await prisma.notification.findFirstOrThrow({ where: { userId: student[team].user.id, type: "SHORTLIST_RESULT" } })).title;
+    expect(await titleFor("beta")).toBe("beta is shortlisted for round 2");
+    expect(await titleFor("epsilon")).toBe("epsilon was not shortlisted");
+    expect(await prisma.notification.count({ where: { userId: j1.user.id, type: "EVALUATION_OPEN" } })).toBe(1);
   });
 
   it("lets judges score only shortlisted proposals in round 2 (FR-063, BR-011)", async () => {

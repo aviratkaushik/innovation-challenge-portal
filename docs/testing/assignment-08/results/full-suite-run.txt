@@ -9,111 +9,122 @@
  ✓ src/routes/assignment8.int.test.ts > A8 domain rules used by the EP and BVA test cases > TC-12 [EP] score classes: whole number in range / decimal (FR-040, AC-05) 0ms
  ✓ src/routes/assignment8.int.test.ts > A8 domain rules used by the EP and BVA test cases > TC-21 [BVA] tie rule: equal score earlier time / scores 0.25 apart / equal score and time (BR-009) 0ms
  ✓ src/routes/assignment8.int.test.ts > A8 UC-007 Submit Proposal > TC-09 [SYS] unauthenticated and wrong-role requests are refused (AC-01, FR-005, NFR-004, NFR-005, MSG-13) 3ms
- ✓ src/routes/assignment8.int.test.ts > A8 UC-007 Submit Proposal > TC-07 [INT] SubmissionService uses IChallengeQuery eligibility: unregistered / registered without team (AC-02, AC-03, BR-006) 6ms
- ✓ src/routes/assignment8.int.test.ts > A8 UC-007 Submit Proposal > TC-02 [EP] submitting with required fields empty lists them and keeps the draft (UC-007 alt. 1, FR-036, AC-05, MSG-01) 16ms
- × src/routes/assignment8.int.test.ts > A8 UC-007 Submit Proposal > TC-03 [EP] link format classes on save (FR-032, MSG-02) 15ms
-   → expected 'Enter a valid link starting with http…' to be 'Enter a valid link starting with http…' // Object.is equality
- ✓ src/routes/assignment8.int.test.ts > A8 UC-007 Submit Proposal > TC-04 [BVA] team size 1 rejected, 2 and 4 accepted, a 5th member cannot join (UC-007 alt. 3, BR-005, MSG-04) 34ms
- ✓ src/routes/assignment8.int.test.ts > A8 UC-007 Submit Proposal > TC-05 [BVA] deadline 1 minute ago is refused, 1 minute ahead is accepted (UC-007 alt. 2, BR-007, MSG-03) 20ms
- ✓ src/routes/assignment8.int.test.ts > A8 UC-007 Submit Proposal > TC-06 [INT] an administrator's deadline extension through the Challenge module re-opens submission (FR-037) 12ms
- ✓ src/routes/assignment8.int.test.ts > A8 UC-007 Submit Proposal > TC-01 [SYS] an eligible 2-member team submits a complete proposal before the deadline (FR-035, FR-038, AC-07, AC-08, MSG-05) 16ms
- ✓ src/routes/assignment8.int.test.ts > A8 UC-007 Submit Proposal > TC-08 [SYS] a submitted proposal cannot be edited or submitted again (FR-034, AC-04) 5ms
- ✓ src/routes/assignment8.int.test.ts > A8 UC-008 Evaluate Submission > TC-17 [SYS] the assigned list shows only submitted proposals of assigned challenges (FR-039, UI-05) 5ms
+ ✓ src/routes/assignment8.int.test.ts > A8 UC-007 Submit Proposal > TC-07 [INT] SubmissionService uses IChallengeQuery eligibility: unregistered / registered without team (AC-02, AC-03, BR-006) 7ms
+ ✓ src/routes/assignment8.int.test.ts > A8 UC-007 Submit Proposal > TC-02 [EP] submitting with required fields empty lists them and keeps the draft (UC-007 alt. 1, FR-036, AC-05, MSG-01) 20ms
+ ✓ src/routes/assignment8.int.test.ts > A8 UC-007 Submit Proposal > TC-03 [EP] link format classes on save (FR-032, MSG-02) 10ms
+ ✓ src/routes/assignment8.int.test.ts > A8 UC-007 Submit Proposal > TC-04 [BVA] team size 1 rejected, 2 and 4 accepted, a 5th member cannot join (UC-007 alt. 3, BR-005, MSG-04) 37ms
+ ✓ src/routes/assignment8.int.test.ts > A8 UC-007 Submit Proposal > TC-05 [BVA] deadline 1 minute ago is refused, 1 minute ahead is accepted (UC-007 alt. 2, BR-007, MSG-03) 14ms
+ ✓ src/routes/assignment8.int.test.ts > A8 UC-007 Submit Proposal > TC-06 [INT] an administrator's deadline extension through the Challenge module re-opens submission (FR-037) 14ms
+ ✓ src/routes/assignment8.int.test.ts > A8 UC-007 Submit Proposal > TC-01 [SYS] an eligible 2-member team submits a complete proposal before the deadline (FR-035, FR-038, AC-07, AC-08, MSG-05) 17ms
+ ✓ src/routes/assignment8.int.test.ts > A8 UC-007 Submit Proposal > TC-08 [SYS] a submitted proposal cannot be edited or submitted again (FR-034, AC-04) 6ms
+ ✓ src/routes/assignment8.int.test.ts > A8 UC-008 Evaluate Submission > TC-17 [SYS] the assigned list shows only submitted proposals of assigned challenges (FR-039, UI-05) 6ms
  ✓ src/routes/assignment8.int.test.ts > A8 UC-008 Evaluate Submission > TC-13 [SYS] an evaluator who is not assigned cannot evaluate (UC-008 alt. 1, BR-008, AC-02, MSG-06) 3ms
- ✓ src/routes/assignment8.int.test.ts > A8 UC-008 Evaluate Submission > TC-11 [BVA] scores -1 and 11 are refused, 0 and 10 are accepted (AC-05, MSG-08) 9ms
- ✓ src/routes/assignment8.int.test.ts > A8 UC-008 Evaluate Submission > TC-12 [EP] score input classes: missing / decimal / non-numeric / unknown criterion (UC-008 alt. 3, AC-06) 7ms
+ ✓ src/routes/assignment8.int.test.ts > A8 UC-008 Evaluate Submission > TC-11 [BVA] scores -1 and 11 are refused, 0 and 10 are accepted (AC-05, MSG-08) 10ms
+ ✓ src/routes/assignment8.int.test.ts > A8 UC-008 Evaluate Submission > TC-12 [EP] score input classes: missing / decimal / non-numeric / unknown criterion (UC-008 alt. 3, AC-06) 8ms
  ✓ src/routes/assignment8.int.test.ts > A8 UC-008 Evaluate Submission > TC-10 [SYS] a valid evaluation with feedback is recorded (FR-040 to FR-042, AC-07, AC-08, MSG-09) 5ms
- ✓ src/routes/assignment8.int.test.ts > A8 UC-008 Evaluate Submission > TC-15 [INT] saving again updates the same evaluation instead of duplicating it (FR-043) 7ms
- ✓ src/routes/assignment8.int.test.ts > A8 UC-008 Evaluate Submission > TC-16 [INT] Evaluation and Submission modules keep status in step; drafts are not available (FR-044, AC-03) 10ms
- × src/routes/assignment8.int.test.ts > A8 UC-008 Evaluate Submission > TC-14 [SYS] an unavailable rubric blocks evaluation and notifies the administrator (UC-008 alt. 2, AC-04, MSG-07) 3ms
-   → no notification is created for the administrator: expected undefined to be defined
- ✓ src/routes/assignment8.int.test.ts > A8 UC-010 Generate Leaderboard > TC-22 [EP] role classes: administrator may generate; evaluator and participant may not; participants cannot view before publication (FR-047, NFR-005) 8ms
- ✓ src/routes/assignment8.int.test.ts > A8 UC-010 Generate Leaderboard > TC-20 [SYS] with no valid evaluations a ranked leaderboard is not generated (UC-010 alt. 2, MSG-11) 3ms
- ✓ src/routes/assignment8.int.test.ts > A8 UC-010 Generate Leaderboard > TC-19 [SYS] incomplete evaluations give a provisional leaderboard that cannot be published (UC-010 alt. 1, MSG-10) 16ms
- ✓ src/routes/assignment8.int.test.ts > A8 UC-010 Generate Leaderboard > TC-18 [SYS] complete evaluations are averaged and ranked with the tie rule (FR-045, FR-046, BR-009) 25ms
- ✓ src/routes/assignment8.int.test.ts > A8 UC-010 Generate Leaderboard > TC-23 [SYS] after publication the leaderboard is visible to participants and cannot be regenerated (FR-048, MSG-12) 11ms
- ✓ src/routes/assignment8.int.test.ts > A8 end-to-end UC-007 -> UC-008 -> UC-010 > TC-24 [SYS] create, register, form team, submit, evaluate, generate and publish through the API 102ms
- ✓ src/routes/rounds.int.test.ts > shortlisting and rounds (I6, CR-001) > starts in round 1 with every submitted proposal (FR-060) 14ms
- ✓ src/routes/rounds.int.test.ts > shortlisting and rounds (I6, CR-001) > refuses to shortlist from an incomplete or missing ranking (BR-012) 48ms
- ✓ src/routes/rounds.int.test.ts > shortlisting and rounds (I6, CR-001) > only administrators can shortlist 1ms
- ✓ src/routes/rounds.int.test.ts > shortlisting and rounds (I6, CR-001) > shortlists the top N into round 2, including ties at the cut-off (FR-061, FR-062) 71ms
- ✓ src/routes/rounds.int.test.ts > shortlisting and rounds (I6, CR-001) > tells each team whether it was shortlisted (FR-064) 11ms
+ ✓ src/routes/assignment8.int.test.ts > A8 UC-008 Evaluate Submission > TC-15 [INT] saving again updates the same evaluation instead of duplicating it (FR-043) 5ms
+ ✓ src/routes/assignment8.int.test.ts > A8 UC-008 Evaluate Submission > TC-16 [INT] Evaluation and Submission modules keep status in step; drafts are not available (FR-044, AC-03) 8ms
+ ✓ src/routes/assignment8.int.test.ts > A8 UC-008 Evaluate Submission > TC-14 [SYS] an unavailable rubric blocks evaluation and notifies the administrator (UC-008 alt. 2, AC-04, MSG-07) 4ms
+ ✓ src/routes/assignment8.int.test.ts > A8 UC-010 Generate Leaderboard > TC-22 [EP] role classes: administrator may generate; evaluator and participant may not; participants cannot view before publication (FR-047, NFR-005) 9ms
+ ✓ src/routes/assignment8.int.test.ts > A8 UC-010 Generate Leaderboard > TC-20 [SYS] with no valid evaluations a ranked leaderboard is not generated (UC-010 alt. 2, MSG-11) 4ms
+ ✓ src/routes/assignment8.int.test.ts > A8 UC-010 Generate Leaderboard > TC-19 [SYS] incomplete evaluations give a provisional leaderboard that cannot be published (UC-010 alt. 1, MSG-10) 17ms
+ ✓ src/routes/assignment8.int.test.ts > A8 UC-010 Generate Leaderboard > TC-18 [SYS] complete evaluations are averaged and ranked with the tie rule (FR-045, FR-046, BR-009) 29ms
+ ✓ src/routes/assignment8.int.test.ts > A8 UC-010 Generate Leaderboard > TC-23 [SYS] after publication the leaderboard is visible to participants and cannot be regenerated (FR-048, MSG-12) 13ms
+ ✓ src/routes/assignment8.int.test.ts > A8 UC-010 Generate Leaderboard > TC-25 [SYS] every member of every participating team is notified when results are published (FR-053) 2ms
+ ✓ src/routes/assignment8.int.test.ts > A8 end-to-end UC-007 -> UC-008 -> UC-010 > TC-24 [SYS] create, register, form team, submit, evaluate, generate and publish through the API 112ms
+ ✓ src/routes/rounds.int.test.ts > shortlisting and rounds (I6, CR-001) > starts in round 1 with every submitted proposal (FR-060) 15ms
+ ✓ src/routes/rounds.int.test.ts > shortlisting and rounds (I6, CR-001) > refuses to shortlist from an incomplete or missing ranking (BR-012) 64ms
+ ✓ src/routes/rounds.int.test.ts > shortlisting and rounds (I6, CR-001) > only administrators can shortlist 2ms
+ ✓ src/routes/rounds.int.test.ts > shortlisting and rounds (I6, CR-001) > shortlists the top N into round 2, including ties at the cut-off (FR-061, FR-062) 118ms
+ ✓ src/routes/rounds.int.test.ts > shortlisting and rounds (I6, CR-001) > tells each team whether it was shortlisted (FR-064) 18ms
  ✓ src/routes/rounds.int.test.ts > shortlisting and rounds (I6, CR-001) > lets judges score only shortlisted proposals in round 2 (FR-063, BR-011) 7ms
- ✓ src/routes/rounds.int.test.ts > shortlisting and rounds (I6, CR-001) > keeps round 1 evaluations untouched and ranks round 2 on its own scores 52ms
- ✓ src/routes/rounds.int.test.ts > shortlisting and rounds (I6, CR-001) > publishes the final round as the results (FR-065) 12ms
- ✓ src/routes/rounds.int.test.ts > shortlisting and rounds (I6, CR-001) > shows teams their feedback grouped by round (FR-042 changed) 10ms
+ ✓ src/routes/rounds.int.test.ts > shortlisting and rounds (I6, CR-001) > keeps round 1 evaluations untouched and ranks round 2 on its own scores 62ms
+ ✓ src/routes/rounds.int.test.ts > shortlisting and rounds (I6, CR-001) > publishes the final round as the results (FR-065) 21ms
+ ✓ src/routes/rounds.int.test.ts > shortlisting and rounds (I6, CR-001) > shows teams their feedback grouped by round (FR-042 changed) 15ms
  ✓ src/routes/rounds.int.test.ts > shortlisting and rounds (I6, CR-001) > records the shortlist in the audit log (NFR-007) 1ms
- ✓ src/routes/leaderboard.int.test.ts > leaderboard and results (I5, UC-010, UC-011) > is generated only by administrators while the challenge is under evaluation 17ms
+ ✓ src/routes/notifications.int.test.ts > notifications (I7) > says nothing while a challenge is still a draft 9ms
+ ✓ src/routes/notifications.int.test.ts > notifications (I7) > announces a published challenge to every participant, not to staff 31ms
+ ✓ src/routes/notifications.int.test.ts > notifications (I7) > confirms registration (FR-050) 18ms
+ ✓ src/routes/notifications.int.test.ts > notifications (I7) > tells registrants and evaluators what changed on a live challenge (FR-052) 11ms
+ ✓ src/routes/notifications.int.test.ts > notifications (I7) > tells the whole team when their proposal is submitted 59ms
+ ✓ src/routes/notifications.int.test.ts > notifications (I7) > tells evaluators when scoring opens 12ms
+ ✓ src/routes/notifications.int.test.ts > notifications (I7) > tells every team member their result when results are published (FR-053) 60ms
+ ✓ src/routes/notifications.int.test.ts > notifications (I7) > tells registrants when a challenge is cancelled, with the reason (FR-054) 9ms
+ ✓ src/routes/notifications.int.test.ts > notifications (I7) > sends each deadline reminder once (FR-051) 17ms
+ ✓ src/routes/notifications.int.test.ts > notifications (I7) > alerts the challenge's administrator once when an evaluator finds no rubric (UC-008 alt. 2) 14ms
+ ✓ src/routes/notifications.int.test.ts > notifications (I7) > reading notifications > lists only the signed-in user's notifications, newest first, with an unread count 4ms
+ ✓ src/routes/notifications.int.test.ts > notifications (I7) > reading notifications > marks one as read, refuses other users' notifications, and marks all as read 10ms
+ ✓ src/routes/participation.int.test.ts > registration and teams (I2) > registration (FR-021 to FR-025) > requires registration before forming a team 18ms
+ ✓ src/routes/participation.int.test.ts > registration and teams (I2) > registration (FR-021 to FR-025) > registers and confirms (FR-021, FR-024) 23ms
+ ✓ src/routes/participation.int.test.ts > registration and teams (I2) > registration (FR-021 to FR-025) > prevents duplicate registration (FR-023, BR-004) 3ms
+ ✓ src/routes/participation.int.test.ts > registration and teams (I2) > registration (FR-021 to FR-025) > refuses drafts and closed registration (BR-002, BR-003) 6ms
+ ✓ src/routes/participation.int.test.ts > registration and teams (I2) > registration (FR-021 to FR-025) > only lets participants register 1ms
+ ✓ src/routes/participation.int.test.ts > registration and teams (I2) > teams (FR-026 to FR-030) > creates a team with the creator as leader (FR-026) 12ms
+ ✓ src/routes/participation.int.test.ts > registration and teams (I2) > teams (FR-026 to FR-030) > rejects duplicate team names in the same challenge 8ms
+ ✓ src/routes/participation.int.test.ts > registration and teams (I2) > teams (FR-026 to FR-030) > joins with an invite code, case-insensitively (FR-027) 13ms
+ ✓ src/routes/participation.int.test.ts > registration and teams (I2) > teams (FR-026 to FR-030) > keeps each participant in one team per challenge 3ms
+ ✓ src/routes/participation.int.test.ts > registration and teams (I2) > teams (FR-026 to FR-030) > rejects bad codes and unregistered participants 4ms
+ ✓ src/routes/participation.int.test.ts > registration and teams (I2) > teams (FR-026 to FR-030) > enforces the maximum team size even when two people join at once (FR-028, BR-005) 19ms
+ ✓ src/routes/participation.int.test.ts > registration and teams (I2) > teams (FR-026 to FR-030) > lets only the leader remove members (FR-029) 13ms
+ ✓ src/routes/participation.int.test.ts > registration and teams (I2) > teams (FR-026 to FR-030) > hands leadership to the earliest member when the leader leaves 9ms
+ ✓ src/routes/participation.int.test.ts > registration and teams (I2) > teams (FR-026 to FR-030) > lets the leader transfer leadership 19ms
+ ✓ src/routes/participation.int.test.ts > registration and teams (I2) > teams (FR-026 to FR-030) > reports eligibility for proposal submission (IChallengeQuery.checkEligibility) 5ms
+ ✓ src/routes/participation.int.test.ts > registration and teams (I2) > teams (FR-026 to FR-030) > freezes membership once the team has submitted 6ms
+ ✓ src/routes/participation.int.test.ts > registration and teams (I2) > teams (FR-026 to FR-030) > cancelling registration also leaves the team; re-registering works (FR-025) 16ms
+ ✓ src/routes/participation.int.test.ts > registration and teams (I2) > teams (FR-026 to FR-030) > shows registrations and teams to the administrator 4ms
+ ✓ src/routes/participation.int.test.ts > registration and teams (I2) > teams (FR-026 to FR-030) > lists a participant's own challenges 3ms
+ ✓ src/routes/leaderboard.int.test.ts > leaderboard and results (I5, UC-010, UC-011) > is generated only by administrators while the challenge is under evaluation 18ms
  ✓ src/routes/leaderboard.int.test.ts > leaderboard and results (I5, UC-010, UC-011) > needs at least one valid evaluation (UC-010 alt. 2, MSG-11) 5ms
- ✓ src/routes/leaderboard.int.test.ts > leaderboard and results (I5, UC-010, UC-011) > is provisional while evaluations are pending, and cannot be published (UC-010 alt. 1, MSG-10) 29ms
- ✓ src/routes/leaderboard.int.test.ts > leaderboard and results (I5, UC-010, UC-011) > keeps rankings hidden from participants and judges until results are published (FR-047) 9ms
- ✓ src/routes/leaderboard.int.test.ts > leaderboard and results (I5, UC-010, UC-011) > averages evaluations and applies the tie rule (FR-045, FR-046, BR-009) 44ms
- ✓ src/routes/leaderboard.int.test.ts > leaderboard and results (I5, UC-010, UC-011) > refuses to publish rankings that no longer match the evaluations 21ms
- ✓ src/routes/leaderboard.int.test.ts > leaderboard and results (I5, UC-010, UC-011) > publishes results and shows them to everyone, marking the participant's own team (FR-014, FR-048) 15ms
- ✓ src/routes/leaderboard.int.test.ts > leaderboard and results (I5, UC-010, UC-011) > cannot be regenerated or published again (MSG-12) 5ms
- ✓ src/routes/leaderboard.int.test.ts > leaderboard and results (I5, UC-010, UC-011) > archives the results when the challenge is completed, keeping them visible (FR-049) 10ms
+ ✓ src/routes/leaderboard.int.test.ts > leaderboard and results (I5, UC-010, UC-011) > is provisional while evaluations are pending, and cannot be published (UC-010 alt. 1, MSG-10) 32ms
+ ✓ src/routes/leaderboard.int.test.ts > leaderboard and results (I5, UC-010, UC-011) > keeps rankings hidden from participants and judges until results are published (FR-047) 12ms
+ ✓ src/routes/leaderboard.int.test.ts > leaderboard and results (I5, UC-010, UC-011) > averages evaluations and applies the tie rule (FR-045, FR-046, BR-009) 47ms
+ ✓ src/routes/leaderboard.int.test.ts > leaderboard and results (I5, UC-010, UC-011) > refuses to publish rankings that no longer match the evaluations 27ms
+ ✓ src/routes/leaderboard.int.test.ts > leaderboard and results (I5, UC-010, UC-011) > publishes results and shows them to everyone, marking the participant's own team (FR-014, FR-048) 28ms
+ ✓ src/routes/leaderboard.int.test.ts > leaderboard and results (I5, UC-010, UC-011) > cannot be regenerated or published again (MSG-12) 7ms
+ ✓ src/routes/leaderboard.int.test.ts > leaderboard and results (I5, UC-010, UC-011) > archives the results when the challenge is completed, keeping them visible (FR-049) 14ms
  ✓ src/routes/submissions.int.test.ts > submit proposal (I3, UC-007) > requires login (AC-01) 11ms
- ✓ src/routes/submissions.int.test.ts > submit proposal (I3, UC-007) > requires a team to start a proposal 8ms
- ✓ src/routes/submissions.int.test.ts > submit proposal (I3, UC-007) > creates one draft per team (FR-031) 23ms
- ✓ src/routes/submissions.int.test.ts > submit proposal (I3, UC-007) > saves partial drafts and checks links (FR-033, MSG-02) 14ms
- ✓ src/routes/submissions.int.test.ts > submit proposal (I3, UC-007) > keeps other teams out (NFR-006) 9ms
- ✓ src/routes/submissions.int.test.ts > submit proposal (I3, UC-007) > lists missing fields instead of submitting (UC-007 alt. 1, AC-05, MSG-01) 4ms
+ ✓ src/routes/submissions.int.test.ts > submit proposal (I3, UC-007) > requires a team to start a proposal 7ms
+ ✓ src/routes/submissions.int.test.ts > submit proposal (I3, UC-007) > creates one draft per team (FR-031) 19ms
+ ✓ src/routes/submissions.int.test.ts > submit proposal (I3, UC-007) > saves partial drafts and checks links (FR-033, MSG-02) 15ms
+ ✓ src/routes/submissions.int.test.ts > submit proposal (I3, UC-007) > keeps other teams out (NFR-006) 10ms
+ ✓ src/routes/submissions.int.test.ts > submit proposal (I3, UC-007) > lists missing fields instead of submitting (UC-007 alt. 1, AC-05, MSG-01) 3ms
  ✓ src/routes/submissions.int.test.ts > submit proposal (I3, UC-007) > rejects a team below the minimum size (UC-007 alt. 3, BR-005, MSG-04) 18ms
  ✓ src/routes/submissions.int.test.ts > submit proposal (I3, UC-007) > closes submission after the deadline unless extended (UC-007 alt. 2, BR-007, FR-037) 28ms
- ✓ src/routes/submissions.int.test.ts > submit proposal (I3, UC-007) > submits exactly once when two teammates click at the same time (AC-07, AC-08) 8ms
- ✓ src/routes/submissions.int.test.ts > submit proposal (I3, UC-007) > locks the proposal and the team after submission (AC-04) 22ms
- ✓ src/routes/submissions.int.test.ts > submit proposal (I3, UC-007) > shows submitted proposals only to assigned evaluators (FR-039, NFR-006) 8ms
- ✓ src/routes/submissions.int.test.ts > submit proposal (I3, UC-007) > gives administrators a submission summary (FR-056) 4ms
- ✓ src/routes/participation.int.test.ts > registration and teams (I2) > registration (FR-021 to FR-025) > requires registration before forming a team 18ms
- ✓ src/routes/participation.int.test.ts > registration and teams (I2) > registration (FR-021 to FR-025) > registers and confirms (FR-021, FR-024) 9ms
- ✓ src/routes/participation.int.test.ts > registration and teams (I2) > registration (FR-021 to FR-025) > prevents duplicate registration (FR-023, BR-004) 3ms
- ✓ src/routes/participation.int.test.ts > registration and teams (I2) > registration (FR-021 to FR-025) > refuses drafts and closed registration (BR-002, BR-003) 5ms
- ✓ src/routes/participation.int.test.ts > registration and teams (I2) > registration (FR-021 to FR-025) > only lets participants register 1ms
- ✓ src/routes/participation.int.test.ts > registration and teams (I2) > teams (FR-026 to FR-030) > creates a team with the creator as leader (FR-026) 9ms
- ✓ src/routes/participation.int.test.ts > registration and teams (I2) > teams (FR-026 to FR-030) > rejects duplicate team names in the same challenge 7ms
- ✓ src/routes/participation.int.test.ts > registration and teams (I2) > teams (FR-026 to FR-030) > joins with an invite code, case-insensitively (FR-027) 8ms
- ✓ src/routes/participation.int.test.ts > registration and teams (I2) > teams (FR-026 to FR-030) > keeps each participant in one team per challenge 2ms
- ✓ src/routes/participation.int.test.ts > registration and teams (I2) > teams (FR-026 to FR-030) > rejects bad codes and unregistered participants 3ms
- ✓ src/routes/participation.int.test.ts > registration and teams (I2) > teams (FR-026 to FR-030) > enforces the maximum team size even when two people join at once (FR-028, BR-005) 18ms
- ✓ src/routes/participation.int.test.ts > registration and teams (I2) > teams (FR-026 to FR-030) > lets only the leader remove members (FR-029) 12ms
- ✓ src/routes/participation.int.test.ts > registration and teams (I2) > teams (FR-026 to FR-030) > hands leadership to the earliest member when the leader leaves 8ms
- ✓ src/routes/participation.int.test.ts > registration and teams (I2) > teams (FR-026 to FR-030) > lets the leader transfer leadership 14ms
- ✓ src/routes/participation.int.test.ts > registration and teams (I2) > teams (FR-026 to FR-030) > reports eligibility for proposal submission (IChallengeQuery.checkEligibility) 3ms
- ✓ src/routes/participation.int.test.ts > registration and teams (I2) > teams (FR-026 to FR-030) > freezes membership once the team has submitted 6ms
- ✓ src/routes/participation.int.test.ts > registration and teams (I2) > teams (FR-026 to FR-030) > cancelling registration also leaves the team; re-registering works (FR-025) 13ms
- ✓ src/routes/participation.int.test.ts > registration and teams (I2) > teams (FR-026 to FR-030) > shows registrations and teams to the administrator 4ms
- ✓ src/routes/participation.int.test.ts > registration and teams (I2) > teams (FR-026 to FR-030) > lists a participant's own challenges 4ms
- ✓ src/routes/evaluations.int.test.ts > evaluate submission (I4, UC-008) > only lets evaluators score (AC-01, FR-005) 15ms
- ✓ src/routes/evaluations.int.test.ts > evaluate submission (I4, UC-008) > does not open scoring until the administrator starts evaluation 9ms
- ✓ src/routes/evaluations.int.test.ts > evaluate submission (I4, UC-008) > lists submitted proposals of assigned challenges only (FR-039, UI-05) 11ms
- ✓ src/routes/evaluations.int.test.ts > evaluate submission (I4, UC-008) > rejects unassigned evaluators (UC-008 alt. 1, BR-008, MSG-06) 7ms
+ ✓ src/routes/submissions.int.test.ts > submit proposal (I3, UC-007) > submits exactly once when two teammates click at the same time (AC-07, AC-08) 12ms
+ ✓ src/routes/submissions.int.test.ts > submit proposal (I3, UC-007) > locks the proposal and the team after submission (AC-04) 16ms
+ ✓ src/routes/submissions.int.test.ts > submit proposal (I3, UC-007) > shows submitted proposals only to assigned evaluators (FR-039, NFR-006) 7ms
+ ✓ src/routes/submissions.int.test.ts > submit proposal (I3, UC-007) > gives administrators a submission summary (FR-056) 5ms
+ ✓ src/routes/evaluations.int.test.ts > evaluate submission (I4, UC-008) > only lets evaluators score (AC-01, FR-005) 14ms
+ ✓ src/routes/evaluations.int.test.ts > evaluate submission (I4, UC-008) > does not open scoring until the administrator starts evaluation 8ms
+ ✓ src/routes/evaluations.int.test.ts > evaluate submission (I4, UC-008) > lists submitted proposals of assigned challenges only (FR-039, UI-05) 8ms
+ ✓ src/routes/evaluations.int.test.ts > evaluate submission (I4, UC-008) > rejects unassigned evaluators (UC-008 alt. 1, BR-008, MSG-06) 6ms
  ✓ src/routes/evaluations.int.test.ts > evaluate submission (I4, UC-008) > refuses drafts (AC-03) 2ms
- ✓ src/routes/evaluations.int.test.ts > evaluate submission (I4, UC-008) > requires every criterion (UC-008 alt. 3, AC-06) 4ms
- ✓ src/routes/evaluations.int.test.ts > evaluate submission (I4, UC-008) > checks each score against its criterion's range (AC-05, MSG-08) 9ms
- ✓ src/routes/evaluations.int.test.ts > evaluate submission (I4, UC-008) > records a valid evaluation and moves the submission to Under Evaluation (FR-040 to FR-042, AC-07, AC-08) 17ms
- ✓ src/routes/evaluations.int.test.ts > evaluate submission (I4, UC-008) > updates instead of duplicating when the evaluator saves again (FR-043) 11ms
- ✓ src/routes/evaluations.int.test.ts > evaluate submission (I4, UC-008) > marks the submission Evaluated once every assigned evaluator has saved (FR-044) 9ms
- ✓ src/routes/evaluations.int.test.ts > evaluate submission (I4, UC-008) > reaches Evaluated even when both evaluators save at the same moment 20ms
- ✓ src/routes/evaluations.int.test.ts > evaluate submission (I4, UC-008) > shows administrators every evaluation and the progress per submission (FR-041, FR-044) 10ms
- ✓ src/routes/evaluations.int.test.ts > evaluate submission (I4, UC-008) > shows anonymous feedback to the team only after results are published (FR-042) 17ms
- ✓ src/routes/evaluations.int.test.ts > evaluate submission (I4, UC-008) > locks evaluations once results are published (FR-043) 2ms
- ✓ src/routes/challenges.int.test.ts > challenge management (I1) > saves a challenge with only a title as a draft (FR-006, FR-008) 19ms
- ✓ src/routes/challenges.int.test.ts > challenge management (I1) > only lets administrators create challenges (BR-001) 3ms
- ✓ src/routes/challenges.int.test.ts > challenge management (I1) > hides drafts from participants (NFR-006) 5ms
+ ✓ src/routes/evaluations.int.test.ts > evaluate submission (I4, UC-008) > requires every criterion (UC-008 alt. 3, AC-06) 3ms
+ ✓ src/routes/evaluations.int.test.ts > evaluate submission (I4, UC-008) > checks each score against its criterion's range (AC-05, MSG-08) 7ms
+ ✓ src/routes/evaluations.int.test.ts > evaluate submission (I4, UC-008) > records a valid evaluation and moves the submission to Under Evaluation (FR-040 to FR-042, AC-07, AC-08) 13ms
+ ✓ src/routes/evaluations.int.test.ts > evaluate submission (I4, UC-008) > updates instead of duplicating when the evaluator saves again (FR-043) 9ms
+ ✓ src/routes/evaluations.int.test.ts > evaluate submission (I4, UC-008) > marks the submission Evaluated once every assigned evaluator has saved (FR-044) 6ms
+ ✓ src/routes/evaluations.int.test.ts > evaluate submission (I4, UC-008) > reaches Evaluated even when both evaluators save at the same moment 17ms
+ ✓ src/routes/evaluations.int.test.ts > evaluate submission (I4, UC-008) > shows administrators every evaluation and the progress per submission (FR-041, FR-044) 9ms
+ ✓ src/routes/evaluations.int.test.ts > evaluate submission (I4, UC-008) > shows anonymous feedback to the team only after results are published (FR-042) 14ms
+ ✓ src/routes/evaluations.int.test.ts > evaluate submission (I4, UC-008) > locks evaluations once results are published (FR-043) 3ms
+ ✓ src/routes/challenges.int.test.ts > challenge management (I1) > saves a challenge with only a title as a draft (FR-006, FR-008) 23ms
+ ✓ src/routes/challenges.int.test.ts > challenge management (I1) > only lets administrators create challenges (BR-001) 4ms
+ ✓ src/routes/challenges.int.test.ts > challenge management (I1) > hides drafts from participants (NFR-006) 6ms
  ✓ src/routes/challenges.int.test.ts > challenge management (I1) > rejects inconsistent dates even on a draft 3ms
  ✓ src/routes/challenges.int.test.ts > challenge management (I1) > refuses to publish an incomplete challenge and lists what is missing (FR-010) 4ms
- ✓ src/routes/challenges.int.test.ts > challenge management (I1) > publishes once configured with a rubric (FR-007, FR-010, FR-012) 18ms
- ✓ src/routes/challenges.int.test.ts > challenge management (I1) > shows the published challenge to participants (FR-016) 3ms
- ✓ src/routes/challenges.int.test.ts > challenge management (I1) > after publishing, allows deadline extensions but not team-size changes (FR-009) 7ms
+ ✓ src/routes/challenges.int.test.ts > challenge management (I1) > publishes once configured with a rubric (FR-007, FR-010, FR-012) 34ms
+ ✓ src/routes/challenges.int.test.ts > challenge management (I1) > shows the published challenge to participants (FR-016) 4ms
+ ✓ src/routes/challenges.int.test.ts > challenge management (I1) > after publishing, allows deadline extensions but not team-size changes (FR-009) 9ms
  ✓ src/routes/challenges.int.test.ts > challenge management (I1) > requires an evaluator before evaluation starts, then locks the rubric (FR-011) 19ms
- ✓ src/routes/challenges.int.test.ts > challenge management (I1) > cancels with a reason and blocks further moves (FR-015, BR-010) 6ms
+ ✓ src/routes/challenges.int.test.ts > challenge management (I1) > cancels with a reason and blocks further moves (FR-015, BR-010) 9ms
  ✓ src/routes/challenges.int.test.ts > challenge management (I1) > records every administrative action in the audit log (NFR-007) 1ms
- ✓ src/app.test.ts > API > reports health 9ms
+ ✓ src/app.test.ts > API > reports health 10ms
  ✓ src/app.test.ts > API > rejects protected routes without a session (401) 3ms
- ✓ src/app.test.ts > API > rejects a tampered session token (401) 1ms
+ ✓ src/app.test.ts > API > rejects a tampered session token (401) 2ms
  ✓ src/app.test.ts > API > forbids a participant from evaluating (403, MSG-13) 3ms
  ✓ src/app.test.ts > API > forbids an evaluator from generating the leaderboard (403) 2ms
- ✓ src/app.test.ts > API > validates login input before touching the database (400) 4ms
+ ✓ src/app.test.ts > API > validates login input before touching the database (400) 5ms
  ✓ src/domain/challengeLifecycle.test.ts > challenge lifecycle (FR-010, FR-013, FR-015) > publishes only drafts 1ms
  ✓ src/domain/challengeLifecycle.test.ts > challenge lifecycle (FR-010, FR-013, FR-015) > allows cancelling until results are published 0ms
  ✓ src/domain/challengeLifecycle.test.ts > challenge lifecycle (FR-010, FR-013, FR-015) > completes only after results are published 0ms
@@ -129,6 +140,15 @@
  ✓ src/domain/challengeLifecycle.test.ts > edit rules by status (FR-009) > locks dates once evaluation starts and everything once finished 0ms
  ✓ src/domain/challengeLifecycle.test.ts > rubric and judges (FR-011, FR-012) > validates criteria 0ms
  ✓ src/domain/challengeLifecycle.test.ts > rubric and judges (FR-011, FR-012) > locks the rubric when evaluation starts but keeps judges editable 0ms
+ ✓ src/domain/evaluation.test.ts > score validation (CS-02, AC-05, AC-06) > accepts a whole score for every criterion 1ms
+ ✓ src/domain/evaluation.test.ts > score validation (CS-02, AC-05, AC-06) > reports the UI-06 wireframe case: one score too high, one missing 0ms
+ ✓ src/domain/evaluation.test.ts > score validation (CS-02, AC-05, AC-06) > rejects fractions, negatives and criteria from another rubric 0ms
+ ✓ src/domain/evaluation.test.ts > submission status after an evaluation is saved > moves to Under Evaluation with the first of several evaluations 0ms
+ ✓ src/domain/evaluation.test.ts > submission status after an evaluation is saved > moves to Evaluated once every assigned evaluator has saved 0ms
+ ✓ src/domain/evaluation.test.ts > submission status after an evaluation is saved > never moves backwards 0ms
+ ✓ src/domain/evaluation.test.ts > shortlist cut (CR-001 FR-061, FR-062) > takes the top N 0ms
+ ✓ src/domain/evaluation.test.ts > shortlist cut (CR-001 FR-061, FR-062) > includes everyone tied with the last shortlisted entry 0ms
+ ✓ src/domain/evaluation.test.ts > shortlist cut (CR-001 FR-061, FR-062) > handles N larger than the field and N of zero 0ms
  ✓ src/domain/domain.test.ts > challenge rules > accepts submissions only before the deadline (BR-007) 1ms
  ✓ src/domain/domain.test.ts > challenge rules > rejects submissions to cancelled challenges (BR-010) 0ms
  ✓ src/domain/domain.test.ts > challenge rules > allows registration only while published and before the registration deadline (BR-002, BR-003) 0ms
@@ -140,15 +160,6 @@
  ✓ src/domain/domain.test.ts > scoring rules (CS-03) > computes the weighted total on a 0-100 scale 0ms
  ✓ src/domain/domain.test.ts > scoring rules (CS-03) > ranks by score, then earlier submission, sharing ranks on full ties 0ms
  ✓ src/domain/domain.test.ts > scoring rules (CS-03) > averages evaluation totals 0ms
- ✓ src/domain/evaluation.test.ts > score validation (CS-02, AC-05, AC-06) > accepts a whole score for every criterion 1ms
- ✓ src/domain/evaluation.test.ts > score validation (CS-02, AC-05, AC-06) > reports the UI-06 wireframe case: one score too high, one missing 0ms
- ✓ src/domain/evaluation.test.ts > score validation (CS-02, AC-05, AC-06) > rejects fractions, negatives and criteria from another rubric 0ms
- ✓ src/domain/evaluation.test.ts > submission status after an evaluation is saved > moves to Under Evaluation with the first of several evaluations 0ms
- ✓ src/domain/evaluation.test.ts > submission status after an evaluation is saved > moves to Evaluated once every assigned evaluator has saved 0ms
- ✓ src/domain/evaluation.test.ts > submission status after an evaluation is saved > never moves backwards 0ms
- ✓ src/domain/evaluation.test.ts > shortlist cut (CR-001 FR-061, FR-062) > takes the top N 0ms
- ✓ src/domain/evaluation.test.ts > shortlist cut (CR-001 FR-061, FR-062) > includes everyone tied with the last shortlisted entry 0ms
- ✓ src/domain/evaluation.test.ts > shortlist cut (CR-001 FR-061, FR-062) > handles N larger than the field and N of zero 0ms
  ✓ src/domain/team.test.ts > team formation window > is open while published or registration-closed, until the submission deadline 1ms
  ✓ src/domain/team.test.ts > team formation window > freezes membership once the proposal is submitted 0ms
  ✓ src/domain/team.test.ts > team size status (FR-028, FR-030) > reports how many members are still needed 0ms
@@ -156,40 +167,13 @@
  ✓ src/domain/team.test.ts > leadership hand-over (FR-029) > passes to the earliest remaining member 0ms
  ✓ src/domain/team.test.ts > leadership hand-over (FR-029) > returns null when nobody is left 0ms
  ✓ src/domain/team.test.ts > leadership hand-over (FR-029) > normalizes typed invite codes 0ms
+ ✓ src/domain/notification.test.ts > deadline reminder window (FR-051) > is due when the deadline is ahead and within 48 hours 1ms
+ ✓ src/domain/notification.test.ts > deadline reminder window (FR-051) > is not due too early, after the deadline, or without a deadline 0ms
+ ✓ src/domain/notification.test.ts > announced challenge changes (FR-052) > lists only fields that really changed, in participant wording 0ms
+ ✓ src/domain/notification.test.ts > announced challenge changes (FR-052) > makes deduplication keys per user 0ms
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
-
- FAIL  src/routes/assignment8.int.test.ts > A8 UC-007 Submit Proposal > TC-03 [EP] link format classes on save (FR-032, MSG-02)
-AssertionError: expected 'Enter a valid link starting with http…' to be 'Enter a valid link starting with http…' // Object.is equality
-
-Expected: [32m"Enter a valid link starting with https://."[39m
-Received: [31m"Enter a valid link starting with https://[7m for: Proposal link[27m."[39m
-
- ❯ src/routes/assignment8.int.test.ts:199:31
-    197|     expect(ok.body.missingFields).toEqual([]);
-    198|     // Message text must be MSG-02 exactly as specified in A7 Section …
-    199|     expect(http.body.message).toBe("Enter a valid link starting with h…
-       |                               ^
-    200|   });
-    201| 
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
-
- FAIL  src/routes/assignment8.int.test.ts > A8 UC-008 Evaluate Submission > TC-14 [SYS] an unavailable rubric blocks evaluation and notifies the administrator (UC-008 alt. 2, AC-04, MSG-07)
-AssertionError: no notification is created for the administrator: expected undefined to be defined
- ❯ src/routes/assignment8.int.test.ts:422:83
-    420|     // Expected result also requires a notification addressed to the a…
-    421|     const notificationModel = (prisma as unknown as Record<string, unk…
-    422|     expect(notificationModel, "no notification is created for the admi…
-       |                                                                                   ^
-    423|   });
-    424| });
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
-
-
- Test Files  1 failed | 11 passed (12)
-      Tests  2 failed | 151 passed (153)
-   Start at  16:36:01
-   Duration  3.84s (transform 108ms, setup 31ms, collect 838ms, tests 1.89s, environment 1ms, prepare 266ms)
+ Test Files  14 passed (14)
+      Tests  170 passed (170)
+   Start at  17:01:36
+   Duration  5.01s (transform 130ms, setup 39ms, collect 1.06s, tests 2.54s, environment 1ms, prepare 336ms)
 

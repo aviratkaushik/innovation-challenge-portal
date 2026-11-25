@@ -9,6 +9,7 @@ import { challengesRouter } from "./routes/challenges.js";
 import { evaluatorRouter, submissionsRouter } from "./routes/submissions.js";
 import { usersRouter } from "./routes/users.js";
 import { teamsRouter } from "./routes/teams.js";
+import { notificationsRouter } from "./routes/notifications.js";
 
 export function createApp() {
   const app = express();
@@ -25,6 +26,7 @@ export function createApp() {
   app.use("/api/evaluator", evaluatorRouter);
   app.use("/api/users", usersRouter);
   app.use("/api/teams", teamsRouter);
+  app.use("/api/notifications", notificationsRouter);
 
   app.use(errorHandler);
   return app;

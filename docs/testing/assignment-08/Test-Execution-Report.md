@@ -2,7 +2,7 @@
 
 Team T087 · Innovation Challenge Management Portal · UC-007, UC-008, UC-010. See the T087 submission, Sections 64-72.
 
-Final run: 20/11/2026 16:35 IST (`sh scripts/run-a8-tests.sh`). Raw output in `results/`; first run in `results/run-1/`.
+Final run: 20/11/2026 16:35 IST (`sh scripts/run-a8-tests.sh`); its raw output is now in `results/run-2/`, the first run in `results/run-1/`. Re-test after increment I7: 25/11/2026 17:01 IST (`sh scripts/run-a8-tests.sh`). Its raw output is in `results/`; see the re-test section at the end.
 
 | Test Case ID | Actual Result | Status |
 |---|---|---|
@@ -31,3 +31,15 @@ Final run: 20/11/2026 16:35 IST (`sh scripts/run-a8-tests.sh`). Raw output in `r
 | TC-23 | Published; participant sees table with Alpha marked as own team; regenerate 409 ALREADY_PUBLISHED with MSG-12. | Pass |
 | TC-24 | All steps succeeded; Alpha EVALUATED, rank 1 with 90; teammate sees own team marked. | Pass |
 | TC-25 | — | Not Executed |
+
+## Re-test after increment I7 (25/11/2026)
+
+Re-test after increment I7: 25/11/2026 17:01 IST (`sh scripts/run-a8-tests.sh`). The two defects were fixed (DEF-02 in commit ea90377, DEF-01 by increment I7) and TC-25 became executable. The whole suite was run again; only the changed results are listed here.
+
+| Test Case ID | Actual Result | Status |
+|---|---|---|
+| TC-03 | http:// and no-scheme links refused (422 INVALID_LINKS) with exactly MSG-02 “Enter a valid link starting with https://.”; the invalid field is named in the error details and outlined on UI-03; https:// and empty optional link saved. | Pass |
+| TC-14 | 409 RUBRIC_UNAVAILABLE with MSG-07; no evaluation recorded; a RUBRIC_UNAVAILABLE notification is created for the challenge's administrator. | Pass |
+| TC-25 | After publication, all three members of the participating teams (Alpha, Beta, Gamma) have a RESULTS_PUBLISHED notification; Alpha's reads “Alpha ranked #1 of 3 with 80.00 / 100 …”. | Pass |
+
+All other test cases passed again (31 of 31 automated tests). Full regression suite: 170 of 170 passed (`results/full-suite-run.txt`).

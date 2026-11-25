@@ -12,8 +12,8 @@ Team T087 · Innovation Challenge Management Portal · UC-007, UC-008, UC-010. S
 | Actual Result | Evaluation is prevented and MSG-07 (“… The administrator has been notified.”) is shown, but no notification is sent; only an audit entry is written (TODO for increment I7 in EvaluationService). |
 | Severity | Medium |
 | Priority | Medium |
-| Status | Open |
-| Remarks | The message tells the evaluator something that did not happen. Fix with the Notification module in increment I7, then re-run TC-14. |
+| Status | Fixed (25/11/2026) - TC-14 re-run passes |
+| Remarks | The message tells the evaluator something that did not happen. Fix with the Notification module in increment I7, then re-run TC-14. **Resolution:** increment I7 added the Notification module; `EvaluationService` now calls `INotificationService.notifyAdministrator()`, which sends the challenge's administrator one “Evaluation blocked: … has no rubric” notification per challenge, in the same transaction as the audit entry. |
 
 ## DEF-02 - Invalid-link message on Save Draft differs from MSG-02
 
