@@ -14,11 +14,6 @@ export type SubmissionData = Partial<
   Pick<Submission, "projectTitle" | "problemStatement" | "proposedSolution" | "proposalLink" | "presentationLink" | "sourceCodeLink">
 >;
 
-const LINK_LABELS: Record<string, string> = {
-  proposalLink: "Proposal link",
-  presentationLink: "Presentation link",
-  sourceCodeLink: "Source code link",
-};
 
 const formatDeadline = (d: Date | null) =>
   d ? d.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }) : "not set";
@@ -94,9 +89,8 @@ export async function saveDraft(userId: number, submissionId: number, data: Subm
   if (!isSubmissionOpen(s.challenge, new Date())) throw deadlinePassed(s.challenge.submissionDeadline);
 
   const bad = invalidLinks({ ...s, ...data });
-  if (bad.length) {
-    throw new AppError("INVALID_LINKS", `Enter a valid link starting with https:// for: ${bad.map((k) => LINK_LABELS[k]).join(", ")}.`, bad);
-  }
+  // MSG-02 exactly as designed (A7 §58.3, DEF-02); `details` names the fields so the screen can mark them.
+  if (bad.length) throw new AppError("INVALID_LINKS", undefined, bad);
 
   await prisma.$transaction(async (tx) => {
     // Conditional update: refuses if a teammate submitted in the meantime.

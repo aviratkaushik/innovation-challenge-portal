@@ -25,6 +25,6 @@ Team T087 · Innovation Challenge Management Portal · UC-007, UC-008, UC-010. S
 | Actual Result | Save refused correctly, but the text is “Enter a valid link starting with https:// for: Proposal link.” (Submit Proposal shows the MSG-02 text). |
 | Severity | Low |
 | Priority | Low |
-| Status | Open |
-| Remarks | Behaviour is correct; only the wording differs from the interface design. Either use the MSG-02 text or record the field-specific wording as a change to MSG-02. |
+| Status | Fixed (25/11/2026) - TC-03 re-run passes |
+| Remarks | Behaviour is correct; only the wording differs from the interface design. Either use the MSG-02 text or record the field-specific wording as a change to MSG-02. **Resolution:** Save Draft now returns the exact MSG-02 text, the same as Submit Proposal; the invalid field names are returned in the error `details` and UI-03 outlines those fields with “Must start with https://”. |
 

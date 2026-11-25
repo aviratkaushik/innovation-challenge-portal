@@ -23,12 +23,17 @@ const toForm = (ws: Workspace): Form =>
 // Messages from the server are already worded for the user (MSG-01 to MSG-05).
 const messages = (err: unknown) => (err instanceof ApiError ? [err.message] : errorLines(err));
 
+const linkFields = (err: unknown) =>
+  err instanceof ApiError && err.code === "INVALID_LINKS" && Array.isArray(err.details) ? err.details.map(String) : [];
+
 export function SubmissionWorkspacePage() {
   const { id } = useParams();
   const [ws, setWs] = useState<Workspace | null>(null);
   const [form, setForm] = useState<Form>(EMPTY);
   const [saved, setSaved] = useState<Form>(EMPTY);
   const [errors, setErrors] = useState<string[]>([]);
+  // Links rejected by an INVALID_LINKS error (MSG-02), with the value that was rejected.
+  const [badLinks, setBadLinks] = useState<Partial<Record<keyof SubmissionFields, string>>>({});
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -62,6 +67,7 @@ export function SubmissionWorkspacePage() {
       setNotice("Draft saved.");
     } catch (err) {
       setErrors(messages(err));
+      setBadLinks(Object.fromEntries(linkFields(err).map((k) => [k, form[k as keyof Form]])));
     } finally {
       setBusy(false);
     }
@@ -78,6 +84,7 @@ export function SubmissionWorkspacePage() {
       window.scrollTo({ top: 0 });
     } catch (err) {
       setErrors(messages(err));
+      setBadLinks(Object.fromEntries(linkFields(err).map((k) => [k, form[k as keyof Form]])));
     } finally {
       setBusy(false);
     }
@@ -172,7 +179,8 @@ export function SubmissionWorkspacePage() {
           )}
           {FIELDS.map((f) => {
             const flagged = submission && f.required && missing.has(f.label) && form[f.key] === saved[f.key];
-            const cls = `${inputClass} ${flagged ? "border-red-400" : ""}`;
+            const badLink = badLinks[f.key] !== undefined && form[f.key] === badLinks[f.key]; // until the link is changed
+            const cls = `${inputClass} ${flagged || badLink ? "border-red-400" : ""}`;
             return (
               <label key={f.key} className="block text-sm">
                 {f.label} {f.required && <span className="text-red-600">*</span>}
@@ -188,6 +196,7 @@ export function SubmissionWorkspacePage() {
                   />
                 )}
                 {flagged && <span className="text-xs text-red-600">Required</span>}
+                {badLink && <span className="text-xs text-red-600">Must start with https://</span>}
               </label>
             );
           })}
