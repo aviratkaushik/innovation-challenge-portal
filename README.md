@@ -27,14 +27,29 @@ npm run db:migrate -w server -- --name init
 npm run db:seed -w server               # demo users + "Campus Ideas" challenge
 ```
 
-Run the API and the UI in two terminals:
+Start everything with one command (checks PostgreSQL, then runs the API and the website; Ctrl+C stops both):
 
 ```bash
-npm run dev:server    # http://localhost:4000
-npm run dev:client    # http://localhost:5173
+npm run dev           # open http://localhost:5173
 ```
 
-Seeded logins (password is in `server/prisma/seed.ts`): `admin@demo.test`, `judge1@demo.test`, `student1@demo.test`, `management@demo.test`.
+Or run the two parts in separate terminals: `npm run dev:server` (API, port 4000) and `npm run dev:client` (website, port 5173).
+
+### Demo data
+
+`npm run db:seed -w server` **wipes the database** and loads seven demo challenges, one in each lifecycle state:
+
+| Challenge | State | Shows |
+|---|---|---|
+| Green Campus Challenge 2026 | Results published | Two rounds: top 3 shortlisted from round 1, AquaLoop wins round 2 |
+| Smart Mobility Hackathon | Under evaluation | Provisional leaderboard; judge2 still has two proposals to score |
+| AI for Campus Services | Published | Registration open; one complete team, one needing a member, a draft proposal |
+| Healthcare Innovation Sprint | Registration closed | Submissions open: two submitted, one draft |
+| Digital Library Ideathon | Draft | Being prepared by the administrator |
+| Fintech for Students | Cancelled | Cancellation reason shown |
+| Campus Safety Challenge 2025 | Completed | Archived results (historical record) |
+
+Accounts (password in `server/prisma/seed.ts`): `admin@demo.test`, `management@demo.test`, `judge1@demo.test`–`judge3@demo.test`, `student1@demo.test`–`student14@demo.test`.
 
 Database tests use a separate database whose name must end in `_test` (they wipe it). Create it once:
 

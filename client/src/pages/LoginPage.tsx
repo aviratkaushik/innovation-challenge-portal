@@ -29,7 +29,8 @@ export function LoginPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4">
       <form onSubmit={onSubmit} className="w-full max-w-sm space-y-4 rounded-lg border bg-white p-6 shadow-sm">
-        <h1 className="text-xl font-semibold">Innovation Challenge Portal</h1>
+        <img src="/lnmiit-logo.png" alt="LNMIIT — The LNM Institute of Information Technology" className="mx-auto h-16 w-auto" />
+        <h1 className="text-center text-xl font-semibold">Innovation Challenge Portal</h1>
         {error && <p className="rounded bg-red-50 p-2 text-sm text-red-700">{error}</p>}
         <label className="block text-sm">
           Email

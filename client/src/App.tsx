@@ -30,8 +30,9 @@ function Layout({ children }: { children: ReactNode }) {
     <div className="min-h-screen bg-gray-50 text-gray-900">
       <header className="border-b bg-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
-          <Link to="/" className="font-semibold">
-            Innovation Challenge Portal
+          <Link to="/" className="flex min-w-0 items-center gap-3 font-semibold">
+            <img src="/lnmiit-logo.png" alt="LNMIIT — The LNM Institute of Information Technology" className="h-12 w-auto shrink-0" />
+            <span className="hidden border-l pl-3 sm:inline">Innovation Challenge Portal</span>
           </Link>
           <div className="flex items-center gap-3 text-sm">
             <span className="text-gray-600">
