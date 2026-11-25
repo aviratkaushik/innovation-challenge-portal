@@ -93,13 +93,28 @@ export function ChallengeDetailsPage() {
             {challenge.status !== "DRAFT" && <SubmissionsPanel challenge={challenge} />}
           </div>
           {challenge.status !== "DRAFT" && (
-            <Link to={`/admin/challenges/${challenge.id}/leaderboard`} className={`${button.secondary} w-fit`}>
-              Leaderboard and results
-            </Link>
+            <div className="flex flex-wrap gap-2">
+              <Link to={`/admin/challenges/${challenge.id}/leaderboard`} className={`${button.secondary} w-fit`}>
+                Leaderboard and results
+              </Link>
+              <Link to={`/reports/challenges/${challenge.id}`} className={`${button.secondary} w-fit`}>
+                Challenge report
+              </Link>
+            </div>
           )}
         </div>
       ) : (
         <>
+          {user?.role === "MANAGEMENT" && challenge.status !== "DRAFT" && (
+            <div className="flex flex-wrap gap-2">
+              <Link to={`/reports/challenges/${challenge.id}`} className={`${button.secondary} w-fit`}>
+                Challenge report
+              </Link>
+              <Link to={`/admin/challenges/${challenge.id}/leaderboard`} className={`${button.secondary} w-fit`}>
+                Leaderboard
+              </Link>
+            </div>
+          )}
           {challenge.rubric && challenge.rubric.criteria.length > 0 && (
             <div className="rounded-lg border bg-white p-4">
               <h2 className="mb-2 font-semibold">How submissions are judged</h2>

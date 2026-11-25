@@ -94,9 +94,19 @@ docs/                    keep the existing assignment docs here (uml/, design/)
 | I5 Leaderboard & results (UC-010/011) | FR-014, FR-045 – FR-049, CS-03 | ✅ Done: UI-07 generate / refresh / publish, average weighted totals + tie rule, provisional (MSG-10), no evaluations (MSG-11), already published (MSG-12), stale-ranking guard, results + "your team" for participants, anonymous feedback, archive on completion |
 | I6 Shortlisting / rounds | CR-001: FR-060 – FR-065, BR-011, BR-012 | ✅ Done: multi-round evaluation, shortlist top N (ties at the cut-off included), per-round leaderboards, round-scoped judging, shortlisted / not shortlisted banner, final results from the last round, feedback by round. See `docs/change-requests/CR-001-shortlisting.md` |
 | I7 Notifications | FR-050 – FR-054 | ✅ Done: in-app notifications (bell in the header) for challenge announcements, registration, changes, submission, scoring open, shortlisting, results and cancellation; deadline reminders every 15 minutes, sent once each; administrator alert when a rubric is missing (fixes DEF-01) |
-| I7b Reports, dashboard, history | FR-055 – FR-059 | Partial: participants panel and submission summary only |
+| I7b Reports and dashboard | FR-055 – FR-059 | ✅ Done: administrative dashboard on the home page (status counts, what needs attention next, deadlines in the next 14 days, evaluation progress, recent activity from the audit log); challenge report with Participation, Submissions and Evaluation tabs (per judge, per proposal, per criterion, per round); innovation activity report for management (totals, six-month trend, categories, winning projects); CSV download of every report |
 
-All five "Must Have" increments (I0–I5) are complete, plus I6 shortlisting (CR-001): the full flow from creating a challenge through shortlisting rounds to publishing results works end to end.
+All five "Must Have" increments (I0–I5) are complete, plus I6 shortlisting (CR-001), I7 notifications and I7b reports: the full flow from creating a challenge through shortlisting rounds to publishing results and reporting on it works end to end.
+
+### Reports (I7b)
+
+| Who | Where | Requirement |
+|---|---|---|
+| Administrator | Home page: attention list, deadlines, active challenges, recent activity | FR-059 |
+| Administrator, management | **Reports** (`/reports`): innovation activity across all challenges, CSV | FR-058, FR-049 |
+| Administrator, management | **Challenge report** (`/reports/challenges/:id`): Participation, Submissions, Evaluation tabs, CSV per tab | FR-055, FR-056, FR-057 |
+
+API: `GET /api/reports/dashboard`, `/api/reports/activity[.csv]`, `/api/reports/challenges/:id`, `/api/reports/challenges/:id/{participation|submissions|evaluation}.csv[?round=N]`. Reports only read data; the rules (percentages, what needs attention, CSV escaping against spreadsheet formula injection) are in `server/src/domain/report.ts`. Winners appear only from published results, and draft challenges are not listed for management.
 
 ## Conventions
 

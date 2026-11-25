@@ -207,6 +207,11 @@ async function note(userIds: number[], type: NotificationType, title: string, bo
   });
 }
 
+// Audit trail entries (NFR-020) so the administrator's dashboard shows recent activity (FR-059).
+async function log(actorId: number, action: string, entity: string, entityId: number, when: Date, details?: object) {
+  await prisma.auditLog.create({ data: { actorId, action, entity, entityId, createdAt: when, details } });
+}
+
 const link = (slug: string) => ({
   proposal: `https://drive.google.com/demo/${slug}-proposal`,
   slides: `https://drive.google.com/demo/${slug}-slides`,
@@ -326,8 +331,8 @@ async function main() {
     judges: [j1, j3],
     registrations: [s(1), s(2), s(3), s(4), s(5)],
   });
-  await createTeam(ai.id, { name: "Byte Brigade", members: [s(1), s(2)], joinedAt: at(-3), submission: { title: "AI Timetable Assistant", problem: "Students juggle clashing electives, labs and club meetings across several portals.", solution: "A chat assistant that answers timetable questions and flags clashes.", status: "DRAFT" } });
-  await createTeam(ai.id, { name: "NeuralNest", members: [s(3)], joinedAt: at(-2) }); // needs one more member
+  const byte = await createTeam(ai.id, { name: "Byte Brigade", members: [s(1), s(2)], joinedAt: at(-3), submission: { title: "AI Timetable Assistant", problem: "Students juggle clashing electives, labs and club meetings across several portals.", solution: "A chat assistant that answers timetable questions and flags clashes.", status: "DRAFT" } });
+  const neural = await createTeam(ai.id, { name: "NeuralNest", members: [s(3)], joinedAt: at(-2) }); // needs one more member
   // student4 and student5 are registered but not yet in a team; student6 has not registered.
 
   // ---------------------------------------------------------------------------------------------------
@@ -343,14 +348,14 @@ async function main() {
     judges: [j2, j3],
     registrations: [s(7), s(8), s(9), s(11), s(12), s(13), s(14)],
   });
-  await createTeam(health.id, { name: "CareConnect", members: [s(7), s(8)], joinedAt: at(-10), submission: { title: "Clinic Queue Booking", problem: "Students wait up to an hour at the health centre without knowing their turn.", solution: "Token booking with live queue position and SMS alerts.", ...link("clinic-queue"), status: "SUBMITTED", submittedAt: at(-1) } });
-  await createTeam(health.id, { name: "VitalSigns", members: [s(13), s(9)], joinedAt: at(-9), submission: { title: "Exam-Stress Check-in", problem: "Stress peaks during exams and students rarely reach out for help.", solution: "Anonymous weekly mood check-ins that point students to counselling slots.", ...link("stress-checkin"), status: "SUBMITTED", submittedAt: at(-1, 5) } });
+  const care = await createTeam(health.id, { name: "CareConnect", members: [s(7), s(8)], joinedAt: at(-10), submission: { title: "Clinic Queue Booking", problem: "Students wait up to an hour at the health centre without knowing their turn.", solution: "Token booking with live queue position and SMS alerts.", ...link("clinic-queue"), status: "SUBMITTED", submittedAt: at(-1) } });
+  const vital = await createTeam(health.id, { name: "VitalSigns", members: [s(13), s(9)], joinedAt: at(-9), submission: { title: "Exam-Stress Check-in", problem: "Stress peaks during exams and students rarely reach out for help.", solution: "Anonymous weekly mood check-ins that point students to counselling slots.", ...link("stress-checkin"), status: "SUBMITTED", submittedAt: at(-1, 5) } });
   await createTeam(health.id, { name: "MediTrack", members: [s(11), s(12), s(14)], joinedAt: at(-8), submission: { title: "Medicine Reminder Bot", problem: "Students on short courses of medicine forget doses.", status: "DRAFT" } });
 
   // ---------------------------------------------------------------------------------------------------
   // 5. Digital Library Ideathon — draft being prepared by the administrator.
   // ---------------------------------------------------------------------------------------------------
-  await prisma.challenge.create({
+  const library = await prisma.challenge.create({
     data: {
       title: "Digital Library Ideathon",
       description: "Rethink how students discover and borrow books, papers and study spaces.",
@@ -435,6 +440,24 @@ async function main() {
   await note([s(1), s(2), s(3), s(4), s(5)], "CHALLENGE_UPDATED", "AI for Campus Services was updated", "Changed: Instructions.", `/challenges/${ai.id}`, ai.id, at(-2));
 
   await note([s(1), s(2), s(14)], "CHALLENGE_CANCELLED", "Fintech for Students has been cancelled", "Reason: The industry sponsor withdrew this semester. The challenge will return next semester.", `/challenges/${fintech.id}`, fintech.id, at(-3));
+
+  // ---------------------------------------------------------------------------------------------------
+  // Audit trail (recent activity on the administrator's dashboard).
+  // ---------------------------------------------------------------------------------------------------
+  await log(admin, "RESULTS_PUBLISHED", "Challenge", green.id, at(-4), { round: 2 });
+  await log(j1, "EVALUATION_SAVED", "Submission", mob.ride.submissionId!, at(-3), { round: 1 });
+  await log(j1, "EVALUATION_SAVED", "Submission", mob.park.submissionId!, at(-3, 3), { round: 1 });
+  await log(admin, "CHALLENGE_CANCELLED", "Challenge", fintech.id, at(-3), { reason: "The industry sponsor withdrew this semester." });
+  await log(s(3), "TEAM_CREATED", "Team", neural.teamId, at(-2), { challengeId: ai.id });
+  await log(admin, "CHALLENGE_REGISTRATION_CLOSED", "Challenge", health.id, at(-2));
+  await log(j2, "EVALUATION_SAVED", "Submission", mob.ride.submissionId!, at(-2), { round: 1 });
+  await log(j2, "EVALUATION_SAVED", "Submission", mob.pedal.submissionId!, at(-2, 1), { round: 1 });
+  await log(admin, "CHALLENGE_UPDATED", "Challenge", ai.id, at(-2), { fields: ["instructions"] });
+  await log(s(7), "SUBMISSION_SUBMITTED", "Submission", care.submissionId!, at(-1));
+  await log(s(13), "SUBMISSION_SUBMITTED", "Submission", vital.submissionId!, at(-1, 5));
+  await log(admin, "LEADERBOARD_GENERATED", "Challenge", mobility.id, at(-1), { round: 1, provisional: true });
+  await log(s(1), "SUBMISSION_DRAFT_SAVED", "Submission", byte.submissionId!, at(-1, 8));
+  await log(admin, "CHALLENGE_CREATED", "Challenge", library.id, at(0, -3));
 
   console.log("Demo data loaded: 7 challenges, 14 students, 3 judges.");
   console.log(`All accounts use the password "${DEMO_PASSWORD}": admin@demo.test, management@demo.test, judge1-3@demo.test, student1-14@demo.test.`);

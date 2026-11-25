@@ -269,3 +269,108 @@ export function errorLines(err: unknown): string[] {
   }
   return ["Could not reach the server."];
 }
+
+// ---------- Reports and dashboard (increment I7b, FR-055 to FR-059) ----------
+
+export interface ScoreSummary {
+  count?: number;
+  average: number | null;
+  min: number | null;
+  max: number | null;
+}
+
+export interface ChallengeReport {
+  challenge: { id: number; title: string; category: string | null; status: ChallengeStatus; currentRound: number; minTeamSize: number | null; maxTeamSize: number | null };
+  generatedAt: string;
+  participation: {
+    registrations: { active: number; cancelled: number };
+    participantsInTeams: number;
+    participantsWithoutTeam: number;
+    teams: { total: number; withinSizeRule: number };
+    teamSizes: { size: number; teams: number }[];
+    teamRows: { name: string; leader: string | null; members: string[]; size: number; sizeOk: boolean; submissionStatus: SubmissionStatus | null; createdAt: string }[];
+    participants: { name: string; email: string; studentId: string | null; registeredAt: string; team: string | null }[];
+  };
+  submissions: {
+    teams: number;
+    notStarted: number;
+    byStatus: Record<SubmissionStatus, number>;
+    submitted: number;
+    submissionRate: number | null;
+    shortlisted: number | null;
+    rows: {
+      teamName: string;
+      submissionId: number | null;
+      projectTitle: string | null;
+      status: SubmissionStatus | null;
+      round: number | null;
+      submittedAt: string | null;
+      lastUpdated: string | null;
+      links: { proposal: boolean; presentation: boolean; sourceCode: boolean };
+    }[];
+  };
+  evaluation: {
+    round: number;
+    rounds: number[];
+    rubric: { title: string; status: string } | null;
+    evaluatorsAssigned: number;
+    submissions: number;
+    required: number;
+    saved: number;
+    pending: number;
+    completion: number | null;
+    scores: ScoreSummary;
+    byEvaluator: ({ name: string; saved: number; pending: number } & ScoreSummary)[];
+    bySubmission: ({ teamName: string; projectTitle: string; saved: number; required: number } & ScoreSummary)[];
+    byCriterion: { label: string; weight: number; maxScore: number; average: number | null; averagePercent: number | null }[];
+  };
+}
+
+export interface ActivityReport {
+  generatedAt: string;
+  totals: {
+    challenges: number;
+    drafts: number;
+    running: number;
+    finished: number;
+    cancelled: number;
+    participants: number;
+    registrations: number;
+    teams: number;
+    submitted: number;
+    submissionRate: number | null;
+    evaluationsSaved: number;
+  };
+  byStatus: Record<ChallengeStatus, number>;
+  byCategory: { category: string; challenges: number; registrations: number; teams: number; submitted: number }[];
+  monthly: { month: string; registrations: number; submissions: number }[];
+  challenges: {
+    id: number;
+    title: string;
+    category: string;
+    status: ChallengeStatus;
+    registrations: number;
+    teams: number;
+    submitted: number;
+    submissionRate: number | null;
+    rounds: number;
+    winners: { team: string; project: string; score: number }[];
+  }[];
+}
+
+export interface AdminDashboard {
+  generatedAt: string;
+  counts: Record<ChallengeStatus, number>;
+  attention: { challengeId: number; title: string; status: ChallengeStatus; level: "action" | "info"; message: string }[];
+  deadlines: { challengeId: number; title: string; kind: "registration" | "submission"; at: string }[];
+  active: {
+    id: number;
+    title: string;
+    status: ChallengeStatus;
+    registrations: number;
+    teams: number;
+    submitted: number;
+    evaluation: { round: number; saved: number; required: number } | null;
+  }[];
+  recentActivity: { id: number; who: string; role: Role | null; what: string; challenge: { id: number; title: string } | null; at: string }[];
+}

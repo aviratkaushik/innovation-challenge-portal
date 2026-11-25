@@ -10,6 +10,7 @@ import { evaluatorRouter, submissionsRouter } from "./routes/submissions.js";
 import { usersRouter } from "./routes/users.js";
 import { teamsRouter } from "./routes/teams.js";
 import { notificationsRouter } from "./routes/notifications.js";
+import { reportsRouter } from "./routes/reports.js";
 
 export function createApp() {
   const app = express();
@@ -27,6 +28,7 @@ export function createApp() {
   app.use("/api/users", usersRouter);
   app.use("/api/teams", teamsRouter);
   app.use("/api/notifications", notificationsRouter);
+  app.use("/api/reports", reportsRouter);
 
   app.use(errorHandler);
   return app;
