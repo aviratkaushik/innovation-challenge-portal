@@ -1,0 +1,41 @@
+
+ RUN  v3.2.7 /Users/aviratkaushik/SWE_Project/server
+
+ ✓ src/routes/assignment8.int.test.ts > A8 domain rules used by the EP and BVA test cases > TC-02 [EP] required-field classes: all filled / one empty / whitespace only (FR-036, MSG-01) 1ms
+ ✓ src/routes/assignment8.int.test.ts > A8 domain rules used by the EP and BVA test cases > TC-03 [EP] link classes: https / http / no scheme / empty optional (FR-032, MSG-02) 0ms
+ ✓ src/routes/assignment8.int.test.ts > A8 domain rules used by the EP and BVA test cases > TC-04 [BVA] team size 1 / 2 / 4 / 5 against the rule 2 to 4 (BR-005) 0ms
+ ✓ src/routes/assignment8.int.test.ts > A8 domain rules used by the EP and BVA test cases > TC-05 [BVA] submission deadline: 1 ms before / exactly at / 1 ms after (BR-007, FR-037) 0ms
+ ✓ src/routes/assignment8.int.test.ts > A8 domain rules used by the EP and BVA test cases > TC-11 [BVA] score range 0 to 10: -1 / 0 / 10 / 11 (AC-05, MSG-08) 0ms
+ ✓ src/routes/assignment8.int.test.ts > A8 domain rules used by the EP and BVA test cases > TC-12 [EP] score classes: whole number in range / decimal (FR-040, AC-05) 0ms
+ ✓ src/routes/assignment8.int.test.ts > A8 domain rules used by the EP and BVA test cases > TC-21 [BVA] tie rule: equal score earlier time / scores 0.25 apart / equal score and time (BR-009) 0ms
+ ✓ src/routes/assignment8.int.test.ts > A8 UC-007 Submit Proposal > TC-09 [SYS] unauthenticated and wrong-role requests are refused (AC-01, FR-005, NFR-004, NFR-005, MSG-13) 3ms
+ ✓ src/routes/assignment8.int.test.ts > A8 UC-007 Submit Proposal > TC-07 [INT] SubmissionService uses IChallengeQuery eligibility: unregistered / registered without team (AC-02, AC-03, BR-006) 6ms
+ ✓ src/routes/assignment8.int.test.ts > A8 UC-007 Submit Proposal > TC-02 [EP] submitting with required fields empty lists them and keeps the draft (UC-007 alt. 1, FR-036, AC-05, MSG-01) 16ms
+ ✓ src/routes/assignment8.int.test.ts > A8 UC-007 Submit Proposal > TC-03 [EP] link format classes on save (FR-032, MSG-02) 10ms
+ ✓ src/routes/assignment8.int.test.ts > A8 UC-007 Submit Proposal > TC-04 [BVA] team size 1 rejected, 2 and 4 accepted, a 5th member cannot join (UC-007 alt. 3, BR-005, MSG-04) 47ms
+ ✓ src/routes/assignment8.int.test.ts > A8 UC-007 Submit Proposal > TC-05 [BVA] deadline 1 minute ago is refused, 1 minute ahead is accepted (UC-007 alt. 2, BR-007, MSG-03) 11ms
+ ✓ src/routes/assignment8.int.test.ts > A8 UC-007 Submit Proposal > TC-06 [INT] an administrator's deadline extension through the Challenge module re-opens submission (FR-037) 13ms
+ ✓ src/routes/assignment8.int.test.ts > A8 UC-007 Submit Proposal > TC-01 [SYS] an eligible 2-member team submits a complete proposal before the deadline (FR-035, FR-038, AC-07, AC-08, MSG-05) 17ms
+ ✓ src/routes/assignment8.int.test.ts > A8 UC-007 Submit Proposal > TC-08 [SYS] a submitted proposal cannot be edited or submitted again (FR-034, AC-04) 5ms
+ ✓ src/routes/assignment8.int.test.ts > A8 UC-008 Evaluate Submission > TC-17 [SYS] the assigned list shows only submitted proposals of assigned challenges (FR-039, UI-05) 5ms
+ ✓ src/routes/assignment8.int.test.ts > A8 UC-008 Evaluate Submission > TC-13 [SYS] an evaluator who is not assigned cannot evaluate (UC-008 alt. 1, BR-008, AC-02, MSG-06) 3ms
+ ✓ src/routes/assignment8.int.test.ts > A8 UC-008 Evaluate Submission > TC-11 [BVA] scores -1 and 11 are refused, 0 and 10 are accepted (AC-05, MSG-08) 9ms
+ ✓ src/routes/assignment8.int.test.ts > A8 UC-008 Evaluate Submission > TC-12 [EP] score input classes: missing / decimal / non-numeric / unknown criterion (UC-008 alt. 3, AC-06) 7ms
+ ✓ src/routes/assignment8.int.test.ts > A8 UC-008 Evaluate Submission > TC-10 [SYS] a valid evaluation with feedback is recorded (FR-040 to FR-042, AC-07, AC-08, MSG-09) 6ms
+ ✓ src/routes/assignment8.int.test.ts > A8 UC-008 Evaluate Submission > TC-15 [INT] saving again updates the same evaluation instead of duplicating it (FR-043) 5ms
+ ✓ src/routes/assignment8.int.test.ts > A8 UC-008 Evaluate Submission > TC-16 [INT] Evaluation and Submission modules keep status in step; drafts are not available (FR-044, AC-03) 10ms
+ ✓ src/routes/assignment8.int.test.ts > A8 UC-008 Evaluate Submission > TC-14 [SYS] an unavailable rubric blocks evaluation and notifies the administrator (UC-008 alt. 2, AC-04, MSG-07) 5ms
+ ✓ src/routes/assignment8.int.test.ts > A8 UC-010 Generate Leaderboard > TC-22 [EP] role classes: administrator may generate; evaluator and participant may not; participants cannot view before publication (FR-047, NFR-005) 8ms
+ ✓ src/routes/assignment8.int.test.ts > A8 UC-010 Generate Leaderboard > TC-20 [SYS] with no valid evaluations a ranked leaderboard is not generated (UC-010 alt. 2, MSG-11) 3ms
+ ✓ src/routes/assignment8.int.test.ts > A8 UC-010 Generate Leaderboard > TC-19 [SYS] incomplete evaluations give a provisional leaderboard that cannot be published (UC-010 alt. 1, MSG-10) 16ms
+ ✓ src/routes/assignment8.int.test.ts > A8 UC-010 Generate Leaderboard > TC-18 [SYS] complete evaluations are averaged and ranked with the tie rule (FR-045, FR-046, BR-009) 44ms
+ ✓ src/routes/assignment8.int.test.ts > A8 UC-010 Generate Leaderboard > TC-23 [SYS] after publication the leaderboard is visible to participants and cannot be regenerated (FR-048, MSG-12) 12ms
+ ✓ src/routes/assignment8.int.test.ts > A8 UC-010 Generate Leaderboard > TC-25 [SYS] every member of every participating team is notified when results are published (FR-053) 2ms
+ ✓ src/routes/assignment8.int.test.ts > A8 end-to-end UC-007 -> UC-008 -> UC-010 > TC-24 [SYS] create, register, form team, submit, evaluate, generate and publish through the API 127ms
+
+ Test Files  1 passed (1)
+      Tests  31 passed (31)
+   Start at  17:01:35
+   Duration  1.04s (transform 99ms, setup 11ms, collect 261ms, tests 656ms, environment 0ms, prepare 29ms)
+
+JSON report written to /Users/aviratkaushik/SWE_Project/docs/testing/assignment-08/results/a8-results.json

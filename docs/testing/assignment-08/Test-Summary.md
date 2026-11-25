@@ -28,3 +28,11 @@ Team T087 · Innovation Challenge Management Portal · UC-007, UC-008, UC-010. S
 | Test Pass Percentage | 25/25 x 100 = 100.00% |
 | Test Execution Percentage | 25/25 x 100 = 100.00% |
 | Full regression suite | 170 of 170 passed |
+
+## Regression after increments I7b and I7c (25/11/2026 21:35)
+
+| Measure | Value |
+|---|---|
+| Assignment 8 test cases | 25 of 25 passed (100.00%) |
+| Full regression suite | 205 of 205 passed |
+| New tests since I7 | 35: reports and dashboard (21), user and role management (14) |

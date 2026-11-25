@@ -2,7 +2,7 @@
 
 Team T087 · Innovation Challenge Management Portal · UC-007, UC-008, UC-010. See the T087 submission, Sections 64-72.
 
-Final run: 20/11/2026 16:35 IST (`sh scripts/run-a8-tests.sh`); its raw output is now in `results/run-2/`, the first run in `results/run-1/`. Re-test after increment I7: 25/11/2026 17:01 IST (`sh scripts/run-a8-tests.sh`). Its raw output is in `results/`; see the re-test section at the end.
+Final run: 20/11/2026 16:35 IST (`sh scripts/run-a8-tests.sh`); its raw output is now in `results/run-2/`, the first run in `results/run-1/`. Re-test after increment I7: 25/11/2026 17:01 IST; its raw output is in `results/run-3/`. Regression run after increments I7b and I7c: 25/11/2026 21:35 IST; its raw output is in `results/`. See the sections at the end.
 
 | Test Case ID | Actual Result | Status |
 |---|---|---|
@@ -42,4 +42,14 @@ Re-test after increment I7: 25/11/2026 17:01 IST (`sh scripts/run-a8-tests.sh`).
 | TC-14 | 409 RUBRIC_UNAVAILABLE with MSG-07; no evaluation recorded; a RUBRIC_UNAVAILABLE notification is created for the challenge's administrator. | Pass |
 | TC-25 | After publication, all three members of the participating teams (Alpha, Beta, Gamma) have a RESULTS_PUBLISHED notification; Alpha's reads “Alpha ranked #1 of 3 with 80.00 / 100 …”. | Pass |
 
-All other test cases passed again (31 of 31 automated tests). Full regression suite: 170 of 170 passed (`results/full-suite-run.txt`).
+All other test cases passed again (31 of 31 automated tests). Full regression suite: 170 of 170 passed (`results/run-3/full-suite-run.txt`).
+
+## Regression run after increments I7b and I7c (25/11/2026)
+
+Regression run: 25/11/2026 21:35 IST (`sh scripts/run-a8-tests.sh`). Increment I7b added reports and the administrative dashboard (FR-055 to FR-059). Increment I7c added user and role management (FR-004). I7c also changed the Authentication / RBAC filter: it now reads the user's role and active flag from the database on every request, so a role change or deactivation applies at once. TC-09 and TC-22 exercise that filter, so the whole Assignment 8 suite was run again.
+
+| Measure | Result |
+|---|---|
+| Assignment 8 test cases | 25 of 25 passed (31 of 31 automated tests, `results/a8-run.txt`) |
+| Full regression suite | 205 of 205 passed in 18 test files (`results/full-suite-run.txt`) |
+| Changed results | None. TC-09 (401 without a session, 403 with MSG-13 for the wrong role) and TC-22 still pass. |

@@ -1,0 +1,211 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>T087 Final Report Update</title>
+<style>
+@page { size: 612pt 792pt; margin: 62pt 82pt 58pt 62pt;
+  @bottom-center { content: counter(page); font-family: "Times New Roman", Times, serif; font-size: 9pt; }
+  @top-right-corner { content: url(logo.svg); text-align: left; vertical-align: bottom; padding-bottom: 14pt; } }
+html { counter-reset: page 25; }
+body { font-family: "Times New Roman", Times, serif; font-size: 11.5pt; line-height: 1.42; color: #000; margin: 0; }
+.logo { position: fixed; top: -40pt; right: -50pt; width: 54pt; }
+.title { text-align: center; margin: 0 0 14pt; }
+.title .l1 { font-weight: bold; font-size: 13.5pt; }
+.title .l2, .title .l3 { font-weight: bold; font-size: 10pt; }
+h2 { font-size: 17pt; margin: 16pt 0 6pt; break-after: avoid; }
+h3 { font-size: 13pt; margin: 12pt 0 5pt; break-after: avoid; }
+p { margin: 0 0 7pt; }
+ul { margin: 0 0 7pt; padding-left: 14pt; }
+li { margin: 0 0 2pt; }
+table { border-collapse: collapse; width: 100%; margin: 4pt 0 10pt; font-size: 9.2pt; line-height: 1.3; }
+th, td { border: 0.75pt solid #000; padding: 4.5pt 5pt; text-align: left; vertical-align: top; }
+th { font-weight: normal; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+code { font-family: Menlo, "Courier New", monospace; font-size: 8.6pt; }
+.fig { break-inside: avoid; margin: 6pt 0 12pt; }
+.fig img { width: 80%; margin: 0 auto; border: 0.75pt solid #999; display: block; }
+.fig .cap { font-size: 9.5pt; text-align: center; margin-top: 4pt; }
+pre { font-family: Menlo, "Courier New", monospace; font-size: 8.6pt; line-height: 1.45; margin: 0 0 8pt; }
+.page-break { break-before: page; }
+b { font-weight: bold; }
+</style></head>
+<body>
+
+<div class="title">
+  <div class="l1">The LNM Institute of Information Technology, Jaipur</div>
+  <div class="l2">Software Development Laboratory | Course Code: CS314</div>
+  <div class="l3">Final Report Update: Implementation Completed after Assignment 8</div>
+</div>
+
+<p>Sections 73 to 78 were added on 25/11/2026. Sections 1 to 72 are unchanged apart from two corrections: the course code on page 1 now reads CS314 (it read CS311), and the leftover project name “CampusHub” in Section 7 now reads “The portal”. After the Assignment 8 test run of 20/11/2026, the team fixed both defects it found, implemented change request CR-001 (shortlisting), and completed the remaining increments: notifications, reports and the administrative dashboard, and user and role management. Every functional requirement of SRS v1.1 now has working code.</p>
+
+<h2>73. Re-test after Defect Fixes</h2>
+<p>Section 67 recorded two failed test cases (TC-03, TC-14) and one test case that could not be executed (TC-25). Both defects were fixed and the complete Assignment 8 suite was executed again on 25/11/2026 with <code>sh scripts/run-a8-tests.sh</code>. Sections 67 to 69 are kept as the record of the first execution; this section records the re-test.</p>
+
+<h3>73.1 Defect Resolution</h3>
+<table>
+  <thead><tr><th style="width:12%">Defect ID</th><th style="width:20%">Related test case</th><th>Resolution</th><th style="width:16%">Status</th></tr></thead>
+  <tr><td>DEF-01</td><td>TC-14 (Medium)</td><td>The Notification module (increment I7) was added. <code>EvaluationService</code> now calls <code>INotificationService.notifyAdministrator()</code> when the rubric is unavailable, in the same transaction as the audit entry, so MSG-07 (“… The administrator has been notified.”) is now true.</td><td>Fixed, 25/11/2026</td></tr>
+  <tr><td>DEF-02</td><td>TC-03 (Low)</td><td>Save Draft now returns exactly MSG-02 “Enter a valid link starting with https://.”, the same as Submit Proposal. The invalid field names are returned in the error details and outlined on UI-03 (commit <code>ea90377</code>).</td><td>Fixed, 25/11/2026</td></tr>
+</table>
+
+<h3>73.2 Re-executed Test Cases</h3>
+<table>
+  <thead><tr><th style="width:12%">Test Case ID</th><th>Actual Result</th><th style="width:12%">Status</th></tr></thead>
+  <tr><td>TC-03</td><td>http:// and no-scheme links refused (422 INVALID_LINKS) with exactly MSG-02; the invalid field is named in the error details and outlined on UI-03; https:// and an empty optional link saved.</td><td>Pass</td></tr>
+  <tr><td>TC-14</td><td>409 RUBRIC_UNAVAILABLE with MSG-07; no evaluation recorded; a notification is created for the challenge’s administrator.</td><td>Pass</td></tr>
+  <tr><td>TC-25</td><td>After publication, every member of the participating teams (Alpha, Beta, Gamma) has a results notification; Alpha’s reads “Alpha ranked #1 of 3 with 80.00 / 100 …”.</td><td>Pass</td></tr>
+</table>
+<p>All other test cases passed again (31 of 31 automated tests).</p>
+
+<h3>73.3 Updated Traceability Rows</h3>
+<table>
+  <thead><tr><th style="width:14%">Requirement</th><th>Test cases and results</th><th style="width:38%">Requirement status</th></tr></thead>
+  <tr><td>FR-032</td><td>TC-03 (P)</td><td>Met (was Partially met)</td></tr>
+  <tr><td>FR-040</td><td>TC-10 (P), TC-11 (P), TC-12 (P), TC-14 (P), TC-24 (P)</td><td>Met (was Partially met)</td></tr>
+  <tr><td>FR-053</td><td>TC-25 (P)</td><td>Met (was Not covered by execution)</td></tr>
+</table>
+
+<h3>73.4 Test Summary after Re-test</h3>
+<table>
+  <thead><tr><th style="width:50%">Measure</th><th>Value</th></tr></thead>
+  <tr><td>Total number of test cases designed</td><td>25</td></tr>
+  <tr><td>Number of test cases executed</td><td>25</td></tr>
+  <tr><td>Number of test cases passed</td><td>25</td></tr>
+  <tr><td>Number of test cases failed</td><td>0</td></tr>
+  <tr><td>Number of test cases not executed</td><td>0</td></tr>
+  <tr><td>Number of defects identified / fixed</td><td>2 / 2</td></tr>
+  <tr><td>Requirement coverage (executed)</td><td>28 of 28 requirements in scope executed and met (100%)</td></tr>
+</table>
+<p><b>Test Pass Percentage</b> = (25 / 25) × 100 = <b>100.00%</b></p>
+<p><b>Test Execution Percentage</b> = (25 / 25) × 100 = <b>100.00%</b></p>
+
+<h3>73.5 Regression Testing</h3>
+<p>Increment I7c changed the Authentication / RBAC filter: it now reads the user’s role and active flag from the database on every request. TC-09 and TC-22 exercise that filter, so the suite was executed again at 21:35 IST on 25/11/2026. All 25 test cases still pass (31 of 31 automated tests), and the complete regression suite passes 205 of 205 tests. The evidence is in <code>docs/testing/assignment-08/results/</code>.</p>
+
+<h2>74. Change Request CR-001: Shortlisting and Multi-round Evaluation</h2>
+<p>The project topic asks the portal to manage “evaluation, shortlisting, and results”, and Section 4 describes multi-stage evaluation. SRS v1.0, however, models only one evaluation round: every submitted proposal is scored once and the ranking becomes the final result. The team raised CR-001 and followed the change-control process of Section 26: change request, impact analysis, requirement update, design change, implementation (increment I6) and testing.</p>
+
+<h3>74.1 Proposed Change</h3>
+<ul>
+  <li>A challenge is evaluated in one or more rounds; round 1 contains every submitted proposal.</li>
+  <li>When a round’s ranking is complete and up to date, the administrator either shortlists the top N proposals into the next round or publishes results, which makes that round the final one.</li>
+  <li>Shortlisted teams are told they are through; the others are told they were not shortlisted.</li>
+  <li>Judges score the shortlisted proposals again in the new round with the same rubric.</li>
+</ul>
+
+<h3>74.2 New and Changed Requirements (SRS v1.1)</h3>
+<table>
+  <thead><tr><th style="width:16%">ID</th><th>Requirement</th></tr></thead>
+  <tr><td>FR-060</td><td>The system shall support evaluating a challenge in one or more numbered rounds; round 1 contains every submitted proposal.</td></tr>
+  <tr><td>FR-061</td><td>The system shall allow an authorized administrator to shortlist the top N submissions of the current round into the next round.</td></tr>
+  <tr><td>FR-062</td><td>When submissions are tied at the shortlist cut-off, the system shall include every submission ranked equal to the N-th one. “Ranked equal” uses the BR-009 tie rule: equal aggregate scores are first separated by earlier submission time, so only submissions equal on both share a rank.</td></tr>
+  <tr><td>FR-063</td><td>The system shall let evaluators score only submissions that belong to the current round, and shall lock evaluations of earlier rounds.</td></tr>
+  <tr><td>FR-064</td><td>The system shall show participants whether their submission was shortlisted for the next round.</td></tr>
+  <tr><td>FR-065</td><td>The system shall publish final results from the leaderboard of the round in which results are published; earlier rounds’ rankings remain available to administrators.</td></tr>
+  <tr><td>BR-011</td><td>Only submissions shortlisted into a round can be evaluated in that round.</td></tr>
+  <tr><td>BR-012</td><td>Shortlisting requires a ranked leaderboard for the current round that is complete (not provisional) and up to date.</td></tr>
+  <tr><td>FR-046 (changed)</td><td>Leaderboard generation applies to the current round.</td></tr>
+  <tr><td>FR-042 (changed)</td><td>Feedback shown to teams after results identifies the round each evaluation belongs to.</td></tr>
+</table>
+
+<h3>74.3 Impact Analysis</h3>
+<table>
+  <thead><tr><th style="width:24%">Area</th><th>Impact</th></tr></thead>
+  <tr><td>Data model (Section 56.4)</td><td><code>challenges.currentRound</code>; <code>submissions.round</code> (highest round reached); <code>evaluations.round</code> with unique key (submissionId, evaluatorId, round); <code>leaderboards.round</code> with unique key (challengeId, round); new leaderboard state SHORTLISTED. Existing rows default to round 1.</td></tr>
+  <tr><td>State diagrams (Assignment 5)</td><td>Submission: new transition Evaluated → Submitted when shortlisted. Leaderboard: new branch Ranked → Shortlisted for non-final rounds.</td></tr>
+  <tr><td>CS-02 saveEvaluation</td><td>Records the evaluation against the current round; refuses submissions not in that round (BR-011).</td></tr>
+  <tr><td>CS-03 generateLeaderboard</td><td>Aggregates only the current round’s evaluations of submissions in that round.</td></tr>
+  <tr><td>New operation</td><td><code>shortlist(adminId, challengeId, count)</code> in the Results module.</td></tr>
+  <tr><td>Screens</td><td>UI-05 and UI-06 show the round; UI-07 adds a round selector and “Shortlist top N”; UI-03 shows a shortlisted / not shortlisted banner and feedback by round.</td></tr>
+  <tr><td>Unaffected</td><td>Authentication, challenge setup, registration, teams, proposal submission.</td></tr>
+</table>
+
+<h3>74.4 Design Decisions and Traceability</h3>
+<ul>
+  <li><b>Same rubric and judges in every round.</b> The rubric is locked when evaluation starts; assignments are per challenge.</li>
+  <li><b>Top N by rank, ties included.</b> Objective and auditable; avoids arbitrary cuts between equal scores (FR-062).</li>
+  <li><b>Immediate announcement.</b> Teams learn whether they progressed as soon as the administrator shortlists; scores stay hidden until results are published.</li>
+</ul>
+<table>
+  <thead><tr><th style="width:24%">Requirement</th><th>Code</th><th style="width:30%">Test</th></tr></thead>
+  <tr><td>FR-060, FR-063, BR-011</td><td><code>evaluationService.saveEvaluation()</code>, <code>getAssignedSubmissions()</code></td><td><code>rounds.int.test.ts</code></td></tr>
+  <tr><td>FR-061, FR-062, BR-012</td><td><code>resultService.shortlist()</code>, <code>domain/scoring.ts shortlistCut()</code></td><td><code>rounds.int.test.ts</code>, <code>evaluation.test.ts</code></td></tr>
+  <tr><td>FR-064</td><td><code>submissionService.getWorkspace()</code></td><td><code>rounds.int.test.ts</code></td></tr>
+  <tr><td>FR-065</td><td><code>resultService.publishResults()</code>, <code>leaderboardService.getLeaderboard()</code></td><td><code>rounds.int.test.ts</code></td></tr>
+</table>
+
+<h2>75. Implementation Status</h2>
+<p>The portal was built in increments in the priority order of Section 22. Each increment is one commit, traced to its requirement IDs.</p>
+<table>
+  <thead><tr><th style="width:20%">Increment</th><th style="width:22%">Requirements</th><th>Delivered</th></tr></thead>
+  <tr><td>I0 Foundation</td><td>FR-001 to FR-003, FR-005; NFR-004, NFR-005</td><td>Login and logout, session cookie, Authentication / RBAC filter, error format</td></tr>
+  <tr><td>I1 Challenges</td><td>FR-006 to FR-020</td><td>Drafts, editing rules by status, publish / close registration / start evaluation / complete / cancel, rubric editor, judge assignment, search and filters, audit log</td></tr>
+  <tr><td>I2 Registration and teams</td><td>FR-021 to FR-030; BR-002 to BR-005</td><td>Register and cancel, create and join teams by invite code, leave, remove member, hand over leadership, team-size rule</td></tr>
+  <tr><td>I3 Submission (UC-007)</td><td>FR-031 to FR-038; CS-01</td><td>UI-03 and UI-04; every CS-01 check with MSG-01 to MSG-05</td></tr>
+  <tr><td>I4 Evaluation (UC-008)</td><td>FR-039 to FR-044; CS-02</td><td>UI-05 and UI-06; every CS-02 check with MSG-06 to MSG-09</td></tr>
+  <tr><td>I5 Leaderboard and results (UC-010, UC-011)</td><td>FR-045 to FR-049; CS-03</td><td>UI-07, tie rule, MSG-10 to MSG-12, results and anonymous feedback, archive on completion</td></tr>
+  <tr><td>I6 Shortlisting</td><td>CR-001: FR-060 to FR-065; BR-011, BR-012</td><td>Multi-round evaluation, shortlist top N with ties at the cut-off, per-round leaderboards</td></tr>
+  <tr><td>I7 Notifications</td><td>FR-050 to FR-054</td><td>In-app notifications for registration, deadline reminders, challenge changes, scoring, shortlisting, results and cancellation; administrator alert for a missing rubric (fixes DEF-01)</td></tr>
+  <tr><td>I7b Reports and dashboard</td><td>FR-055 to FR-059</td><td>Participation, submission and evaluation reports per challenge; innovation activity report for management; administrative dashboard; CSV export of every report</td></tr>
+  <tr><td>I7c Users and roles (UC-002)</td><td>FR-004</td><td>Administrators add accounts, assign roles, and deactivate or reactivate accounts</td></tr>
+</table>
+<p><b>Note on FR-022 (Eligibility Validation).</b> At registration the system checks the participant role, that the challenge is published, the registration period (BR-003) and duplicate registration (BR-004). A challenge’s eligibility criteria are entered as free text, so they are shown to students but not checked automatically; FR-022 is therefore partly automated.</p>
+
+<h3>75.1 Design Decisions in the Later Increments</h3>
+<ul>
+  <li><b>Notifications are written in the same transaction as their action</b>, so a notification exists exactly when the action happened. Deadline reminders (48 hours before, checked every 15 minutes) carry a unique key, so each is sent only once.</li>
+  <li><b>Reports reuse the leaderboard’s counting rule (CS-03).</b> Only saved evaluations from evaluators who are still assigned count, so report figures always match the leaderboard.</li>
+  <li><b>Nothing unreleased is exposed (NFR-006).</b> Winners appear in reports only after results are published; draft challenges are not shown to management; participants and evaluators receive 403 with MSG-13.</li>
+  <li><b>CSV export is protected against formula injection.</b> A cell starting with =, +, - or @ receives a leading apostrophe, so a spreadsheet shows it as text instead of running it.</li>
+  <li><b>Role changes apply at once (FR-004, NFR-005).</b> The session token identifies the user; the RBAC filter reads the current role and active flag from the database on every request, so a demoted or deactivated user loses access on their next request.</li>
+  <li><b>Role changes keep data consistent.</b> An administrator cannot change their own role or deactivate themselves, so an active administrator always remains. A user registered in, or assigned to evaluate, a running challenge keeps their role until it finishes. Every change is recorded in the audit log (NFR-007).</li>
+</ul>
+
+<h3>75.2 Automated Tests</h3>
+<table>
+  <thead><tr><th>Area</th><th style="width:18%">Tests</th></tr></thead>
+  <tr><td>Domain rules (unit tests)</td><td>65</td></tr>
+  <tr><td>API and RBAC without a database</td><td>6</td></tr>
+  <tr><td>Challenges, participation, submission, evaluation, leaderboard (integration)</td><td>65</td></tr>
+  <tr><td>Assignment 8 test cases TC-01 to TC-25</td><td>31</td></tr>
+  <tr><td>Shortlisting (CR-001)</td><td>10</td></tr>
+  <tr><td>Notifications (I7)</td><td>12</td></tr>
+  <tr><td>Reports and dashboard (I7b)</td><td>8</td></tr>
+  <tr><td>Users and roles (I7c)</td><td>8</td></tr>
+  <tr><td><b>Total</b></td><td><b>205 (all pass)</b></td></tr>
+</table>
+
+<h2 class="page-break">76. Screens Added after Assignment 7</h2>
+<p>Screenshots taken from the running portal with the demo data, logged in as the administrator.</p>
+<div class="fig"><img src="../admin-dashboard.jpg" alt=""><div class="cap">Figure 1. Administrative dashboard on the home page (FR-059): status counts, what needs attention, deadlines in the next 14 days, active challenges</div></div>
+<div class="fig"><img src="../activity-report.jpg" alt=""><div class="cap">Figure 2. Innovation activity report for management (FR-058)</div></div>
+<div class="fig"><img src="../challenge-report.jpg" alt=""><div class="cap">Figure 3. Challenge report, Evaluation tab (FR-057): progress by evaluator and by proposal</div></div>
+<div class="fig"><img src="../users-and-roles.jpg" alt=""><div class="cap">Figure 4. Users and roles (FR-004, UC-002): assign roles, deactivate or reactivate accounts</div></div>
+
+<div style="break-inside: avoid"><h2>77. Updated Repository Structure</h2>
+<p>This list replaces the list in Section 70.</p>
+<pre>docs/T087.pdf                         this report
+docs/change-requests/CR-001-shortlisting.md
+docs/report-update/                   figures of Section 76
+docs/testing/assignment-08/
+  Test-Scenarios.md, Test-Cases.md, Test-Execution-Report.md,
+  Defect-Reports.md, Requirements-Traceability-Matrix.md, Test-Summary.md
+  results/          latest run, 25/11/2026 21:35 (a8-run.txt, a8-results.json,
+                    full-suite-run.txt, environment.txt)
+  results/run-1/    first run, 20/11/2026
+  results/run-2/    run reported in Sections 67 to 69, 20/11/2026 16:35
+  results/run-3/    re-test after increment I7, 25/11/2026 17:01
+server/src/routes/assignment8.int.test.ts
+scripts/run-a8-tests.sh</pre></div>
+
+<h2>78. AI Usage Policy - Student Declaration</h2>
+<p>AI tools were used as supporting tools for the work in Sections 73 to 77. The team is responsible for the correctness, completeness and understanding of the submitted work.</p>
+<ul>
+  <li>We have disclosed the use of AI tools.</li>
+  <li>AI-generated suggestions have been reviewed and verified.</li>
+  <li>Reported test results are based on actual execution.</li>
+</ul>
+<p><b>AI Tool(s) Used:</b> Claude</p>
+<p><b>Purpose of AI Use:</b> Assistance with implementing the later increments and their automated tests, re-running the test suite, and drafting this update; the team is responsible for reviewing and finalizing the content.</p>
+<p><b>Team ID:</b> T087<br><b>Team Representative:</b> Avirat Kaushik<br><b>Date:</b> 25/11/2026</p>
+</body></html>
